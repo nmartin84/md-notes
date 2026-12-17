@@ -402,7 +402,7 @@ with sync_playwright() as pw:
             return page.evaluate("docs[current].md")
         initial=note_text()
         slash('',None)
-        assert page.locator('#slashOptions button').count()==32
+        assert page.locator('#slashOptions button').count()==34
         page.screenshot(path='previews/commands.png')
         page.keyboard.press('ArrowDown')
         assert page.locator('#slashOptions [aria-selected=true]').get_attribute('id')=='cmd-h1'
@@ -486,6 +486,45 @@ with sync_playwright() as pw:
         page.keyboard.type('x / y')
         assert page.locator('#slashMenu').is_hidden()
         assert page.locator('pre code').inner_text()=='x / y'
+        # Mermaid rendering and editing must work even without model weights or network access.
+        replace_note('Review the changes.\n\n')
+        slash('mermaid')
+        page.wait_for_function("document.querySelector('#chartPreview img')?.naturalWidth>0",timeout=15000)
+        page.fill('#chartText','not a diagram')
+        page.wait_for_selector('#chartPreview.chartError')
+        assert page.locator('#insertChart').is_disabled()
+        page.fill('#chartText','flowchart LR\n  A[Review] --> B[Publish]')
+        page.click('#insertChart')
+        page.wait_for_function("document.querySelector('article .chartView img')?.naturalWidth>0")
+        assert note_text()=='Review the changes.\n\n```mermaid\nflowchart LR\n  A[Review] --> B[Publish]\n```\n\n'
+        assert page.locator('article pre').is_hidden()
+        click('chartCode')
+        assert page.locator('article pre').is_visible()
+        page.evaluate("restore(docs[current].md.indexOf('Publish')+7)")
+        page.keyboard.type(' now')
+        assert 'Publish now' in note_text()
+        page.wait_for_function("document.querySelector('article .chartView img')?.naturalWidth>0")
+        assert page.locator('article pre').is_visible()
+        click('chartCode')
+        click('theme')
+        page.wait_for_function("document.querySelector('article .chartView img')?.naturalWidth>0")
+        click('theme')
+        select_phrase('Review the changes.')
+        style('diagram')
+        assert page.input_value('#diagramPrompt')=='Review the changes.'
+        page.wait_for_function("document.querySelector('#generateChart').textContent==='Download & generate'")
+        page.click('#modelLabel')
+        page.set_input_files('#modelFile',{'name':'invalid.gguf','mimeType':'application/octet-stream','buffer':b'bad'})
+        page.wait_for_selector('#generationInfo.warn')
+        click('close')
+        assert note_text().startswith('Review the changes.')
+        replace_note('Outline\n\n')
+        slash('diagram')
+        assert page.input_value('#diagramPrompt')=='Outline'
+        page.set_viewport_size({'width':360,'height':780})
+        assert page.evaluate("modal.scrollWidth<=modal.clientWidth")
+        page.set_viewport_size({'width':1366,'height':900})
+        click('close')
         # Choose a note by title or path and keep the saved Markdown portable.
         replace_note('See ')
         page.keyboard.type('[[')
@@ -790,6 +829,7 @@ with sync_playwright() as pw:
         assert '](https://cdn.test/sky%20%282%29.gif?v=1&size=full)' in note_text()
         click('workspace')
         click('refresh')
+        saved()
         page.wait_for_selector('article .attachment')
         assert page.locator('article .attachment').count()==2
         assert page.locator('article img.noteImage').count()==3

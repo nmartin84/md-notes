@@ -68,6 +68,20 @@ Choose **Search workspace** or press **Ctrl + K** or **Cmd + K** with no text se
 
 Click a matching line to jump to it, or use the arrow keys and **Enter**. Visible matches are highlighted briefly in the note. For hidden Markdown such as a link destination, the editor jumps to nearby rendered text.
 
+## Mermaid diagrams and local generation
+
+Type `/diagram` or select a passage and choose **Generate diagram** on the formatting toolbar. You can also open **Note options → Generate diagram**. Edit the description, choose **Flowchart** or **Sequence diagram**, then choose **Download & generate** on first use. Short descriptions with explicit steps, decisions and participants work best.
+
+The [diagram editor](previews/diagram.png) shows editable Mermaid code and a live preview. Check the labels, order and branches. The model can miss steps or reverse arrows even when the syntax is valid. **Insert diagram** adds a standard `mermaid` fenced block below the text. The original passage stays in the note. Use **Show code** to edit an [inline diagram](previews/mermaid.png).
+
+For manual diagrams, use `/mermaid` or set the language of an existing code block to **Mermaid**. Viewing and editing diagrams works offline without installing a model. The embedded [Mermaid renderer](https://mermaid.js.org/config/usage.html) runs in a sandbox. Configuration directives and YAML diagram front matter are disabled. Previews are limited to 30,000 characters and 250 edges.
+
+### Model storage
+
+Generation runs on the CPU through [wllama](https://github.com/ngxson/wllama). The first download fetches the [Qwen2.5-Coder 0.5B Instruct Q4_K_M model](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/blob/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf) from Hugging Face, about 491 MB. Fieldnotes checks the file's SHA-256 hash before loading. Prompts and notes stay on the device. Generation speed depends on your CPU and can take a minute or more.
+
+Expand the **Qwen2.5-Coder** row to import the same GGUF file from disk or remove the cached copy. The cache belongs to this browser and site. Clearing site data, using a new browser profile or moving to a different origin may require another download. Model weights are separate from the workspace and HTML. Removing the model leaves saved diagrams intact.
+
 ## Fenced code blocks
 
 - Type `/code` in Notes or start a line with three backticks, optionally add a language such as `python`, and press **Enter**. The editor inserts the closing fence. To convert existing text, select it, click the **/** button above the note, and choose **Code block**.
@@ -92,6 +106,7 @@ In Notes or Scratch Space, type `/` at the start of a line or after a space. You
 | Paragraph or heading | `/text`, `/h1` through `/h6` |
 | Lists and tasks | `/bullet`, `/number`, `/task`, `/done` |
 | Structure | `/quote`, `/table`, `/code`, `/divider`, `/break` |
+| Diagrams | `/diagram` for local generation, `/mermaid` for manual editing |
 | Callouts | `/note`, `/tip`, `/important`, `/warning`, `/caution` |
 | Inline formatting | `/bold`, `/italic`, `/bolditalic`, `/strike`, `/highlight`, `/inlinecode` |
 | Links, images and files | `/link`, `/notelink`, `/image`, `/attach` |
@@ -110,3 +125,5 @@ The embedded markdown-it renderer supports tables, fenced code, lists, quotes, e
 ## Optional verification
 
 Run `python tests/workspace.py` from the project root with Playwright and Chromium installed. The checks use an isolated browser filesystem and simulate the native folder picker and permission prompts. Neither Python nor Playwright is needed to use Fieldnotes.
+
+To also test real generation, run `python tests/diagram_model.py path/to/model.gguf` with the Q4_K_M file above. This test runs offline in a temporary browser profile, imports the model, renders both diagram types across a reload and checks model removal.

@@ -1,6 +1,9 @@
 # Local design references and generated screenshots outside the documented set
 /mockup/
 /previews/*.png
+!/previews/diagram.png
+!/previews/mermaid.png
+*.gguf
 
 # Local workspace metadata and development files
 .fieldnotes.json
