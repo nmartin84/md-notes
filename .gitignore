@@ -1,0 +1,10 @@
+# Local design references and generated screenshots outside the documented set
+/mockup/
+/previews/*.png
+
+# Local workspace metadata and development files
+.fieldnotes.json
+__pycache__/
+.venv/
+.DS_Store
+Thumbs.db
