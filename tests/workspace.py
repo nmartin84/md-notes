@@ -402,7 +402,7 @@ with sync_playwright() as pw:
             return page.evaluate("docs[current].md")
         initial=note_text()
         slash('',None)
-        assert page.locator('#slashOptions button').count()==34
+        assert page.locator('#slashOptions button').count()==35
         page.screenshot(path='previews/commands.png')
         page.keyboard.press('ArrowDown')
         assert page.locator('#slashOptions [aria-selected=true]').get_attribute('id')=='cmd-h1'
@@ -511,16 +511,12 @@ with sync_playwright() as pw:
         click('theme')
         select_phrase('Review the changes.')
         style('diagram')
-        assert page.input_value('#diagramPrompt')=='Review the changes.'
-        page.wait_for_function("document.querySelector('#generateChart').textContent==='Download & generate'")
-        page.click('#modelLabel')
-        page.set_input_files('#modelFile',{'name':'invalid.gguf','mimeType':'application/octet-stream','buffer':b'bad'})
-        page.wait_for_selector('#generationInfo.warn')
+        assert page.inner_text('#chatSetup code')=='python -x index.html'
         click('close')
         assert note_text().startswith('Review the changes.')
         replace_note('Outline\n\n')
         slash('diagram')
-        assert page.input_value('#diagramPrompt')=='Outline'
+        assert page.locator('#copyLaunch').is_visible()
         page.set_viewport_size({'width':360,'height':780})
         assert page.evaluate("modal.scrollWidth<=modal.clientWidth")
         page.set_viewport_size({'width':1366,'height':900})

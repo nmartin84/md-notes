@@ -68,19 +68,25 @@ Choose **Search workspace** or press **Ctrl + K** or **Cmd + K** with no text se
 
 Click a matching line to jump to it, or use the arrow keys and **Enter**. Visible matches are highlighted briefly in the note. For hidden Markdown such as a link destination, the editor jumps to nearby rendered text.
 
-## Mermaid diagrams and local generation
+## Agent chat
 
-Type `/diagram` or select a passage and choose **Generate diagram** on the formatting toolbar. You can also open **Note options → Generate diagram**. Edit the description, choose **Flowchart** or **Sequence diagram**, then choose **Download & generate** on first use. Short descriptions with explicit steps, decisions and participants work best.
+Use **Chat** on a note, project or scratch draft, or type `/chat`. The optional launcher lives in the same HTML file. Opening the file directly or serving it statically supports normal editing and shows setup instructions when you open Chat.
 
-The [diagram editor](previews/diagram.png) shows editable Mermaid code and a live preview. Check the labels, order and branches. The model can miss steps or reverse arrows even when the syntax is valid. **Insert diagram** adds a standard `mermaid` fenced block below the text. The original passage stays in the note. Use **Show code** to edit an [inline diagram](previews/mermaid.png).
+1. Install Python 3.9 or later and sign in to one or more of [Codex](https://developers.openai.com/codex/cli/reference), [Claude Code](https://code.claude.com/docs/en/cli-reference) or [Devin](https://docs.devin.ai/cli/reference/commands). The executable must be on your PATH. On Windows the launcher looks for native `.exe` installations.
+2. Run `python -x index.html` in the app folder. Keep the terminal open. The launcher uses the Python standard library and listens only on your computer. Use `--port 8766` if the default port is taken. Press Ctrl+C to stop it.
+3. Open [Fieldnotes with chat](http://127.0.0.1:8765/) in Chrome or Edge. Select your workspace again if you previously opened the HTML directly. Browsers store folder permissions separately for each address.
+4. Choose the agent, model and reasoning level. For Codex the list comes from the installed CLI's bundled catalog. Claude offers Sonnet, Opus and Haiku aliases. Devin uses its model list and maps reasoning to the corresponding variant. You can also enter an exact model ID. Availability depends on your account. If prompted for workspace trust, run the CLI in `~/.fieldnotes/agent` and review the prompt there.
+5. Ask a question or request changes. Press **Enter** to send or **Shift + Enter** for a new line. Review the proposed Markdown, request a revision, or choose **Discard** or **Apply & save**. **Undo changes** reverses the last applied edit if the file still matches. In Scratch Space, **Apply to draft** leaves the text unsaved until you capture it.
+
+**Privacy and cost.** These CLIs run locally and may use online services, store prompts or incur charges. Sending shares the filename, full Markdown including YAML, any selected text, recent conversation for this file and agent, and any pending diff. The app does not include other notes or attachment contents in the prompt. Selecting text highlights the passage of interest and still sends the entire file. Fieldnotes keeps conversations in tab memory and saves model preferences in browser storage. **Clear chat** clears the current conversation and pending changes in the app. Provider and CLI retention policies may differ.
+
+The launcher uses a dedicated working directory and restricted tool settings. It passes prompts over standard input for Codex and Claude, and uses a temporary prompt file for Devin. Fieldnotes applies the proposed edits through the browser's workspace permissions after checking for conflicts. Requests are limited to 2 MB including history, one at a time, with a five-minute timeout. Model context limits can be smaller.
+
+## Mermaid diagrams
+
+Use `/diagram`, **Note options → Generate diagram**, or select a passage and choose **Generate diagram**. Review the prefilled chat request before sending it. The [proposal preview](previews/diagram.png) renders the suggested diagram. Expand **Markdown changes** to inspect the source. Check labels, order and branches before applying. **Show code** edits an [inline diagram](previews/mermaid.png).
 
 For manual diagrams, use `/mermaid` or set the language of an existing code block to **Mermaid**. Viewing and editing diagrams works offline without installing a model. The embedded [Mermaid renderer](https://mermaid.js.org/config/usage.html) runs in a sandbox. Configuration directives and YAML diagram front matter are disabled. Previews are limited to 30,000 characters and 250 edges.
-
-### Model storage
-
-Generation runs on the CPU through [wllama](https://github.com/ngxson/wllama). The first download fetches the [Qwen2.5-Coder 0.5B Instruct Q4_K_M model](https://huggingface.co/Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF/blob/ebb2015119c907b064c512bf053e945850b5875f/qwen2.5-coder-0.5b-instruct-q4_k_m.gguf) from Hugging Face, about 491 MB. Fieldnotes checks the file's SHA-256 hash before loading. Prompts and notes stay on the device. Generation speed depends on your CPU and can take a minute or more.
-
-Expand the **Qwen2.5-Coder** row to import the same GGUF file from disk or remove the cached copy. The cache belongs to this browser and site. Clearing site data, using a new browser profile or moving to a different origin may require another download. Model weights are separate from the workspace and HTML. Removing the model leaves saved diagrams intact.
 
 ## Fenced code blocks
 
@@ -106,7 +112,8 @@ In Notes or Scratch Space, type `/` at the start of a line or after a space. You
 | Paragraph or heading | `/text`, `/h1` through `/h6` |
 | Lists and tasks | `/bullet`, `/number`, `/task`, `/done` |
 | Structure | `/quote`, `/table`, `/code`, `/divider`, `/break` |
-| Diagrams | `/diagram` for local generation, `/mermaid` for manual editing |
+| Agent chat | `/chat` for questions and proposed edits |
+| Diagrams | `/diagram` for a diagram request, `/mermaid` for manual editing |
 | Callouts | `/note`, `/tip`, `/important`, `/warning`, `/caution` |
 | Inline formatting | `/bold`, `/italic`, `/bolditalic`, `/strike`, `/highlight`, `/inlinecode` |
 | Links, images and files | `/link`, `/notelink`, `/image`, `/attach` |
@@ -124,6 +131,6 @@ The embedded markdown-it renderer supports tables, fenced code, lists, quotes, e
 
 ## Optional verification
 
-Run `python tests/workspace.py` from the project root with Playwright and Chromium installed. The checks use an isolated browser filesystem and simulate the native folder picker and permission prompts. Neither Python nor Playwright is needed to use Fieldnotes.
+Run `python tests/workspace.py` from the project root with Playwright and Chromium installed. The checks use an isolated browser filesystem and simulate the native folder picker and permission prompts.
 
-To also test real generation, run `python tests/diagram_model.py path/to/model.gguf` with the Q4_K_M file above. This test runs offline in a temporary browser profile, imports the model, renders both diagram types across a reload and checks model removal.
+Run `python tests/agents.py` to exercise the loopback launcher, model selection, chat, diagram preview, edits, undo, cancellation and disk conflicts with temporary notes and simulated CLI responses. The test makes no model requests.
