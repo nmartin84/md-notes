@@ -2258,7 +2258,7 @@ const bar=$('formatBar');
 const editor=()=>$('rendered');
 function mapText(){
  const host=editor(),raw=docs[current].md;
- segments=[];affinity=null;
+ segments=[];affinity=null;composing=null;
  host.querySelectorAll('canvas,img,.missing').forEach(el=>el.contentEditable='false');
  for(const run of host.querySelectorAll('[data-offset]')){
   let pos=+run.dataset.offset,end=+run.dataset.end,previousLink;
@@ -2294,10 +2294,11 @@ function mapText(){
  }
 }
 function sourcePoint(node,offset,bias){
- for(const seg of segments)if(seg.node===node)return seg.offsets[offset];
+ for(const seg of segments)if(seg.node===node)return seg.offsets[Math.min(offset,seg.offsets.length-1)];
  const boundary=document.createRange();boundary.setStart(node,offset);boundary.collapse(true);
  let left,right;
  for(const seg of segments){
+  if(!seg.node.isConnected)continue;
   if(boundary.comparePoint(seg.node,0)>0){right=seg;break}
   left=seg;
  }
@@ -2327,7 +2328,11 @@ function domPoint(pos,bias){
  if(i<0)i=best.node.length;
  return [best.node,i];
 }
-function restore(a,b=a){
+function restore(a,b=a,below=false){
+ const tail=below&&editor().querySelector('.tail [data-offset]')?.firstChild;
+ if(tail){
+  editor().focus({preventScroll:true});getSelection().collapse(tail,0);affinity=null;return;
+ }
  const start=domPoint(a,a===b?-1:1),end=a===b?start:domPoint(b,-1);
  if(!start||!end)return;
  const panel=start[0].parentElement.closest('.codePanel:has(.chartView)');
@@ -2336,12 +2341,12 @@ function restore(a,b=a){
  getSelection().setBaseAndExtent(...start,...end);
  affinity=a===b?{node:start[0],offset:start[1],at:a}:null;
 }
-function repaint(a,b=a){
+function repaint(a,b=a,below=false){
  const host=editor();
- const {html,heads}=markdown(current,false,a===b?a:-1);
+ const {html,heads}=markdown(current,false,!below&&a===b?a:-1);
  host.innerHTML=html;
 
- mapText();restore(a,b);paint();loadImages();
+ mapText();restore(a,b,below);paint();loadImages();
  noteDetails(heads);highlight();report();
  const r=getSelection().rangeCount&&getSelection().getRangeAt(0).getBoundingClientRect();
  if(a===b&&r?.height){
@@ -2350,15 +2355,16 @@ function repaint(a,b=a){
   else if(r.bottom>innerHeight-22)scrollBy(0,r.bottom-innerHeight+22);
  }
 }
-function updateText(text,a,b=a){
+function updateText(text,a,b=a,below=false){
  const d=docs[current];
- d.md=text;queue(d,500);repaint(a,b);
+ d.md=text;queue(d,500);repaint(a,b,below);
 
 }
+const onTail=()=>!!getSelection().anchorNode?.parentElement?.closest('.tail')&&!affinity;
 function rememberEdit(sel,typing=false){
  const last=undo.at(-1);
  if(!typing||!last?.typing||last.next!==sel.a||Date.now()-last.time>750){
-  undo.push({text:docs[current].md,...sel,typing});
+  undo.push({text:docs[current].md,...sel,typing,below:sel.a===sel.b&&onTail()});
   if(undo.length>100)undo.shift();
  }
  undo.at(-1).time=Date.now();redo=[];
@@ -2366,8 +2372,9 @@ function rememberEdit(sel,typing=false){
 function historyStep(back){
  const from=back?undo:redo,to=back?redo:undo;
  if(!from.length)return;
- const item=from.pop();to.push({text:docs[current].md,...(selected()||{a:0,b:0})});
- updateText(item.text,item.a,item.b);
+ const item=from.pop(),sel=selected()||{a:0,b:0};
+ to.push({text:docs[current].md,...sel,below:sel.a===sel.b&&onTail()});
+ updateText(item.text,item.a,item.b,item.below);
 }
 function replaceRange(sel,text,typing=false){
  const {a,b}=sel,raw=docs[current].md;
@@ -2465,11 +2472,29 @@ function editCode(panel,sel,type,value){
  const multi=sel.a!==sel.b&&(type==='indent'||type==='outdent');
  updateText(raw.slice(0,start)+extra+raw.slice(start,first)+code+after,multi?a+extra.length:next,next);
 }
+// A final table, rule, reference, image or closed fence has no editable
+// position after its last delimiter. Keep the source byte-for-byte until
+// the next keystroke, then start a normal paragraph via the editor's tail.
+function pasteEndsBlock(source){
+ if(source.endsWith('\n\n'))return false;
+ const body=source.trimEnd();
+ const last=body.slice(body.lastIndexOf('\n')+1);
+ if(!/[|`~*_\-!:>]/.test(last)&&!body.includes('|'))return false;
+ const tokens=md.parse(source,{}),end=tokens.at(-1);
+ if(end?.type==='table_close'||end?.type==='hr')return true;
+ if(end?.type==='fence'){
+  const fence=end.markup;
+  return end.map[1]-end.map[0]>1&&new RegExp('^ {0,3}'+fence[0]+'{'+fence.length+',}$').test(last);
+ }
+ if(/^\s*\[.+?\]:\s*\S/.test(last)||/^>\s*\[!(?:NOTE|TIP|WARNING|IMPORTANT|CAUTION)\]$/i.test(last))return true;
+ const children=tokens.at(-2)?.children;
+ return children?.length===1&&children[0].type==='image';
+}
 function editInput(type,value,sel=selected()){
  if(!sel)return;
  const raw=docs[current].md;
  let {a,b}=sel;
- if(a===b&&a===raw.length&&getSelection().anchorNode?.parentElement?.closest('.tail')&&raw&&!raw.endsWith('\n\n')&&type.startsWith('insert')&&!affinity){
+ if(a===b&&a===raw.length&&onTail()&&raw&&!raw.endsWith('\n\n')&&type.startsWith('insert')){
   value=(raw.endsWith('\n')?'\n':'\n\n')+(value||'');
   type='insertFromPaste';
  }
@@ -2477,6 +2502,21 @@ function editInput(type,value,sel=selected()){
  if(type==='historyUndo'||type==='historyRedo'){historyStep(type==='historyUndo');return}
  const panel=editingPanel(sel);
  if(panel){editCode(panel,sel,type,value);return}
+ if(type==='insertFromPaste'&&value){
+  const next=raw.slice(0,a)+value;
+  if((b===raw.length||raw[b]==='\n'||value.includes('\n'))&&pasteEndsBlock(next)){
+   rememberEdit(sel);
+   if(b===raw.length)updateText(next,next.length,next.length,true);
+   else{
+    // A blank paragraph between the block and the old suffix keeps the
+    // next keystroke outside both, even if the suffix starts with a table.
+    const left=next+(next.endsWith('\n')?'\n':'\n\n');
+    const right=raw.slice(b);
+    updateText(left+(right.startsWith('\n')?'':'\n')+right,left.length);
+   }
+   return;
+  }
+ }
  if(type==='insertParagraph'&&a===b&&getSelection().anchorNode?.parentElement?.closest('.openingCode')){
   const fence=line.match(/^(`{3,}|~{3,})/)?.[1];
   if(fence){
@@ -2826,12 +2866,16 @@ async function attachFiles(files){
 }
 async function dropFiles(state,files){
  if(!files.length||loading)return;
+ const sel=state.scratch?null:selected();
  hideBar();closeCommands();busy(true);
  let paths;
  try{paths=await attachFiles(files)}
  catch(e){notify(explain(e))}
  finally{busy(false)}
  if(paths)insertMedia(state,paths);
+ else if(state.host.isConnected){
+  if(sel)restore(sel.a,sel.b);else state.host.focus({preventScroll:true});
+ }
 }
 function attachDialog(state,imageOnly=false,initialURL=''){
  const available=[...(imageOnly?images:attachments).keys()].sort(byTitle.compare);
@@ -3260,7 +3304,12 @@ window.visualViewport?.addEventListener('resize',positionCommands);
 const commandButton=()=>button('commands','/','slashKey','Insert Markdown command');
 const attachButton=()=>button('attach',ic('attach')+'<span>Attach</span>','icon attachButton','Attach an image or file');
 document.addEventListener('beforeinput',e=>{
- if(e.target!==editor()||e.isComposing||composing)return;
+ if(e.target!==editor())return;
+ if(e.inputType==='insertFromPaste'||e.inputType==='insertFromPasteAsQuotation'){
+  if(e.cancelable)pasteIntoNote(e,e.dataTransfer,e.data);
+  return;
+ }
+ if(e.isComposing||composing)return;
  if(!e.cancelable)return;
  e.preventDefault();
  if(e.inputType.startsWith('format'))applyStyle(e.inputType.slice(6).toLowerCase());
@@ -3302,21 +3351,115 @@ document.addEventListener('drop',e=>{
   if(url)attachDialog(attachmentState(e.target),true,url);
  }
 });
-document.addEventListener('paste',e=>{
- if(e.target!==editor()&&e.target!==$('draft'))return;
- if(e.clipboardData.files.length){
-  e.preventDefault();dropFiles(attachmentState(),[...e.clipboardData.files]);return;
+// Some sources (including spreadsheets) supply HTML or a bitmap in addition
+// to text. Read text without mounting clipboard markup or fetching its assets.
+function clipboardHTML(html){
+ const inert=document.createElement('template');
+ inert.innerHTML=html;
+ const parts=[];
+ const newline=()=>{if(parts.length&&!parts.at(-1).endsWith('\n'))parts.push('\n')};
+ const walk=document.createTreeWalker(inert.content,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{
+  acceptNode(n){return n.nodeType===1&&n.matches('script,style,template,noscript,head,iframe,object,svg,[hidden]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}
+ });
+ let node,block,cell;
+ while((node=walk.nextNode())){
+  if(node.nodeName==='BR'){parts.push('\n');continue}
+  if(node.nodeType!==Node.TEXT_NODE)continue;
+  const parent=node.parentElement;
+  const box=parent?.closest('div,p,li,tr,pre,blockquote,h1,h2,h3,h4,h5,h6');
+  const col=parent?.closest('td,th');
+  const text=node.data.replace(/\r\n?/g,'\n');
+  if(!text.trim()&&text.includes('\n')&&!parent?.closest('pre'))continue;
+  if(box!==block)newline();
+  else if(col&&cell&&col!==cell)parts.push('\t');
+  block=box;cell=col;parts.push(text);
  }
- if(e.target===editor()){
-  e.preventDefault();editInput('insertFromPaste',e.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n'));
+ return parts.join('');
+}
+function clipboardText(data,fallback){
+ let text=data?.getData('text/plain')||fallback||'';
+ if(!text&&data){
+  const html=data.getData('text/html');
+  if(html)text=clipboardHTML(html);
+  if(!text&&!data.files.length)text=data.getData('text/uri-list').split(/\r?\n/).find(s=>s&&!s.startsWith('#'))||'';
  }
-});
+ // NUL makes a saved note unreadable as UTF-8 text in the workspace scanner.
+ // Zero-width spaces are also used as unsaved caret markers by the renderer.
+ return text.replace(/\r\n?/g,'\n').replace(/^\uFEFF|[\0\u200b]/g,'');
+}
+function pasteIntoNote(e,data,fallback){
+ if(e.defaultPrevented)return;
+ const host=editor(),scratch=e.target===$('draft');
+ if(!scratch&&(!host||!host.contains(e.target)||e.target.closest('input,textarea,select,button,[contenteditable=false]')))return;
+ const files=Array.from(data?.files||[]);
+ // A textarea already handles ordinary text, selection and undo natively.
+ if(scratch&&!files.length&&data?.getData('text/plain')&&!data.getData('text/plain').includes('\0'))return;
+ e.preventDefault();
+ if(loading||modal.open)return;
+ let text=clipboardText(data,fallback);
+ if(!scratch&&composing){
+  const saved=composing;composing=null;
+  if(saved.host===host)repaint(saved.a,saved.b);
+ }
+ if(!text){
+  if(files.length)dropFiles(attachmentState(),files);
+  else notify('No text or supported files to paste.');
+  return;
+ }
+ if(scratch){
+  const el=e.target;
+  el.setRangeText(text,el.selectionStart,el.selectionEnd,'end');draft=el.value;
+  return;
+ }
+ let sel=selected();
+ if(!sel||!Number.isFinite(sel.a)||!Number.isFinite(sel.b)){
+  // The browser can lose the range when focus returns from a context menu.
+  const raw=docs[current].md;
+  sel={a:raw.length,b:raw.length};
+  if(raw&&!raw.endsWith('\n\n'))text=(raw.endsWith('\n')?'\n':'\n\n')+text;
+ }
+ const range=getSelection().rangeCount?getSelection().getRangeAt(0):null;
+ const cell=range?.startContainer.parentElement?.closest('td,th');
+ if(cell&&cell.contains(range.endContainer)){
+  // New rows or unescaped pipes would split the cell and hide the overflow.
+  text=text.replace(/\n/g,' ').replace(/\\+\|?|\|/g,s=>s.endsWith('|')&&s.length%2?'\\'+s:s);
+ }
+ if(text.includes('<!--fn:')&&!editingPanel(sel)){
+  // Keep a moved task's ID, but give copied tasks their own IDs. Otherwise
+  // both the original and the copy would be ambiguous in the task editor.
+  const used=new Set();
+  for(const d of docs){
+   const remaining=d===docs[current]&&sel.a!==sel.b?{md:d.md.slice(0,sel.a)+'\n'+d.md.slice(sel.b)}:d;
+   for(const task of indexNote(remaining).tasks)if(task.uid)used.add(task.uid);
+  }
+  text=duplicateTasks({md:text,raw:text,bom:'',front:'',eol:'\n'},used);
+ }
+ editInput('insertFromPaste',text,sel);
+}
+document.addEventListener('paste',e=>pasteIntoNote(e,e.clipboardData));
+// The rendered DOM contains file metadata, controls and syntax highlighting.
+// A whole-note copy must use its Markdown body, never that UI text.
+function copyBody(e){
+ const host=editor();
+ if(e.target!==host||!e.clipboardData)return;
+ const sel=selected(),raw=docs[current].md;
+ if(!sel||sel.a!==0||sel.b!==raw.length||!raw)return;
+ e.preventDefault();e.clipboardData.setData('text/plain',raw);
+ if(e.type==='cut')replaceRange(sel,'');
+}
+document.addEventListener('copy',copyBody);
+document.addEventListener('cut',copyBody);
 document.addEventListener('compositionstart',e=>{
- if(e.target===editor())composing=selected();
+ if(e.target===editor()){
+  const sel=selected();composing=sel?{...sel,host:e.target}:null;
+ }
 });
 document.addEventListener('compositionend',e=>{
- if(!composing)return;
- const saved=composing;composing=null;replaceRange(saved,e.data);
+ if(!composing||composing.host!==e.target)return;
+ const {a,b,host}=composing;composing=null;
+ if(host!==editor())return;
+ if(e.data)replaceRange({a,b},e.data);
+ else repaint(a,b);
 });
 
 const styles=[
@@ -3552,8 +3695,8 @@ function taskStamp(t){
  if(t.related.length)meta+=' related='+t.related.join(',');
  return meta+'--> ';
 }
-function duplicateTasks(d){
- const keys=new Map(indexNote(d).tasks.filter(t=>t.uid).map(t=>[t.uid,taskUid()]));
+function duplicateTasks(d,used){
+ const keys=new Map(indexNote(d).tasks.filter(t=>t.uid&&(!used||used.has(t.uid))).map(t=>[t.uid,taskUid()]));
  if(!keys.size)return d.raw;
  const lines=d.md.split('\n');
  for(const t of indexNote(d).tasks)if(t.uid){

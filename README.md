@@ -116,6 +116,14 @@ For manual diagrams, use `/mermaid` or set the language of an existing code bloc
 - **Enter** keeps the current indentation. **Tab** adds two spaces and **Shift + Tab** removes one level. These also work on selected lines. Backspace in an empty block removes it. If you paste a snippet containing its own fences, the editor lengthens the outer fence as needed.
 - The offline highlighter colors common tokens such as strings, comments and keywords. It uses simple rules, so some language-specific syntax may have no color. The editing controls apply to top-level fences starting in the first column. Scratch Space uses plain Markdown while drafting.
 
+## Copy and paste
+
+Select the whole note with **Ctrl + A** or **Cmd + A** and copy to get the Markdown body without the toolbar, banner or YAML header. Pasting a copy of a tracked task gives it a new ID if its original still exists.
+
+Fieldnotes prefers plain text when a spreadsheet or other app also offers a bitmap. HTML-only selections paste as text. An image or file without text goes through the attachment importer. Empty or unsupported clipboard contents leave the selection intact. Inside a table cell, pasted line breaks become spaces and literal pipes are escaped to keep the table intact.
+
+After pasting a complete table, fenced block, diagram or standalone Markdown image, type to continue in a paragraph below it. **Ctrl + Z** or **Cmd + Z** undoes the paste.
+
 ## Formatting text
 
 Select text in a note to open the floating toolbar. Choose bold, italic, strikethrough, highlight, inline code or a link. Heading, quote and task apply to the selected lines. These block choices are disabled inside tables and callouts. Fenced code stays literal. Press **Escape** to dismiss the toolbar.
@@ -157,3 +165,5 @@ Run `python tests/workspace.py` from the project root with Playwright and Chromi
 Run `python tests/agents.py` to exercise the loopback launcher, model selection, chat, diagram preview, edits, undo, cancellation and disk conflicts with temporary notes and simulated CLI responses. The test makes no model requests.
 
 Run `python tests/today.py` to check daily capture, deadlines, linking tasks across files, blocked states, Trash, restore conflicts and permanent deletion using temporary files.
+
+Run `python tests/clipboard.py` to test paste, selection replacement, continued typing, undo, redo and reopening saved Markdown. It dispatches clipboard events in Chromium without reading or changing your system clipboard.
