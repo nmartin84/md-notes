@@ -37,7 +37,9 @@ with sync_playwright() as pw:
           while(walk.nextNode()){
             const n=walk.currentNode,at=n.data.indexOf(phrase);
             if(at<0)continue;
+            n.parentElement.scrollIntoView({block:'center'});
             getSelection().setBaseAndExtent(n,at,n,at+phrase.length);
+            positionBar();
             return;
           }
           throw Error('No text '+phrase);
@@ -96,7 +98,7 @@ with sync_playwright() as pw:
         page.screenshot(path='previews/fresh-note.png')
         page.keyboard.type('An inline **note**')
         saved()
-        assert disk('My first note.md')=='# My first note\n\nAn inline **note**'
+        assert disk('My first note.md')=='An inline **note**'
         assert page.locator('#rendered strong').inner_text()=='note'
         page.keyboard.press('Enter')
         page.keyboard.type('New line')
@@ -164,7 +166,7 @@ with sync_playwright() as pw:
         assert '- [x] test **me**' in disk('My first note.md')
         page.reload()
         page.wait_for_selector('article')
-        print('reopened',page.locator('article h1').inner_text())
+        assert page.inner_text('#pageTitle')=='My first note'
         assert page.evaluate('docs.length')==2
         click('tab:projects')
         click('newProject')
@@ -191,7 +193,7 @@ with sync_playwright() as pw:
         saved()
         page.reload()
         page.wait_for_selector('article')
-        assert page.locator('article h1').inner_text()=='Project note'
+        assert page.inner_text('#pageTitle')=='Project note'
         assert page.locator('#right').get_by_text("Winter").is_visible()
         click('tab:scratch')
         assert page.locator('.scrap').count()==1
@@ -216,7 +218,7 @@ with sync_playwright() as pw:
         click('landscape:2')
         submit()
         saved()
-        assert disk('Season log.md')=='---\ntags: ["Fieldwork","testing"]\n---\n# Season log\n\n'
+        assert disk('Season log.md')=='---\ntags: ["Fieldwork","testing"]\n---\n'
         page.wait_for_function('document.activeElement===editor()')
         page.keyboard.insert_text('Watch for migrating birds near the north shore. #spring')
         saved()
@@ -225,20 +227,20 @@ with sync_playwright() as pw:
         fill('tags','Forest, observations')
         page.keyboard.press('Enter')
         saved()
-        assert disk('Season log.md')=='---\ntags: ["Forest","observations"]\n---\n# Season log\n\nWatch for migrating birds near the north shore. #spring'
+        assert disk('Season log.md')=='---\ntags: ["Forest","observations"]\n---\nWatch for migrating birds near the north shore. #spring'
         page.reload()
         page.wait_for_selector('article')
         click('search')
         page.fill('#query','Season log.md')
         page.locator('#results button').first.click()
-        assert page.locator('article .meta .chip').count()==2
+        assert page.locator('.pageHeading .meta .chip').count()==2
         assert page.locator('.banner canvas').get_attribute('aria-label')=='Pine forest'
         page.screenshot(path='previews/tagged.png')
         click('tags')
         fill('tags','')
         page.locator('.tagForm [type=submit]').click()
         saved()
-        assert disk('Season log.md')=='# Season log\n\nWatch for migrating birds near the north shore. #spring'
+        assert disk('Season log.md')=='Watch for migrating birds near the north shore. #spring'
         external('Existing.md','---\ntitle: Example\ntags:\n  - old\n  - second\npriority: 2\n---\n# Existing\n\n- [ ] A #body task')
         click('workspace')
         click('refresh')
@@ -246,7 +248,7 @@ with sync_playwright() as pw:
         click('search')
         page.fill('#query','Existing.md')
         page.locator('#results button').first.click()
-        assert page.locator('article .meta .chip').count()==2
+        assert page.locator('.pageHeading .meta .chip').count()==2
         click('tags')
         fill('tags','fresh')
         page.keyboard.press('Enter')
@@ -281,7 +283,7 @@ with sync_playwright() as pw:
         assert page.locator('article h1').inner_text()=='Latest edit'
         assert page.locator('article script').count()==0
         page.locator('article a').first.click()
-        assert page.locator('article h1').inner_text()=='Project note'
+        assert page.inner_text('#pageTitle')=='Project note'
         assert 'Another' in page.locator('#right').inner_text()
         click('tab:projects')
         click('project:0')
@@ -306,14 +308,14 @@ with sync_playwright() as pw:
         page.reload()
         page.wait_for_selector('#rendered')
         assert page.locator('[data-act="fileType:project"]').get_attribute('aria-pressed')=='true'
-        assert page.locator('article h1').inner_text()=='Project note'
+        assert page.inner_text('#pageTitle')=='Project note'
         click('tab:projects')
         assert page.locator('.project').count()==2
         card=page.locator('.project').filter(has_text='Studies/Project note.md')
         assert '0 of 1 tasks' in card.inner_text()
         assert page.locator('.project').filter(has_text='Projects/Winter.md').count()==1
         card.get_by_text('Open project').click()
-        assert page.locator('article h1').inner_text()=='Project note'
+        assert page.inner_text('#pageTitle')=='Project note'
         click('fileType:note')
         saved()
         assert page.locator('#right').get_by_text('Winter').is_visible()
@@ -342,7 +344,7 @@ with sync_playwright() as pw:
         page.evaluate("()=>{window.showDirectoryPicker=async()=>{throw new DOMException('cancelled','AbortError')}}")
         click('workspace')
         click('pick')
-        assert page.locator('article h1').inner_text()=='Project note'
+        assert page.inner_text('#pageTitle')=='Project note'
         page.evaluate("()=>{window.showDirectoryPicker=async()=>(await navigator.storage.getDirectory()).getDirectoryHandle('Second',{create:true})}")
         click('workspace')
         click('pick')

@@ -32,6 +32,8 @@ Trash is a folder named `.fieldnotes-trash` inside your workspace. Fieldnotes ve
 
 ## Working with notes
 
+- The page title comes from the filename without `.md`. Use **… → Rename** to change it. The title stays outside text selections and edits. New notes start with an empty body. When an existing file starts with a Markdown heading that exactly matches the filename, Fieldnotes keeps that line on disk and displays the title once. Other headings remain editable.
+- In a list, **Enter** continues the list and **Shift + Enter** adds a line within the item. Press **Enter** on an empty item to move up a level or leave the list. Use **Tab** and **Shift + Tab** to nest and unnest items. Cutting the full text of a list item moves its bullet or checkbox with it.
 - **Notes** opens in a single Read view. Click in the rendered note and type, or paste Markdown. The app renders your changes inline and saves after a short pause. Press **Ctrl + S** or **Cmd + S** to save immediately. Wait for **Saved** before closing. The note menu can pin a file, change its project or download a Markdown copy.
 - **Projects** lists Markdown files marked as projects. Open a file and choose **File type → Project** at the top of the right panel. **Open project** goes to that file. **Details** shows the status, target date, and linked notes. **New project** creates a Markdown file in the `Projects/` folder. Projects created in older versions remain available.
 - **Tasks** shows Markdown checkboxes across loaded files. Check a box to update its source file or follow its arrow to jump to the corresponding line.
@@ -114,11 +116,16 @@ For manual diagrams, use `/mermaid` or set the language of an existing code bloc
 - Type `/code` in Notes or start a line with three backticks, optionally add a language such as `python`, and press **Enter**. The editor inserts the closing fence. To convert existing text, select it, click the **/** button above the note, and choose **Code block**.
 - The [code block toolbar](previews/code-block.png) lets you choose a language, copy the code without the Markdown fences, or **Exit** to continue below the block. Use **Ctrl + Enter** or **Cmd + Enter** to exit from the keyboard.
 - **Enter** keeps the current indentation. **Tab** adds two spaces and **Shift + Tab** removes one level. These also work on selected lines. Backspace in an empty block removes it. If you paste a snippet containing its own fences, the editor lengthens the outer fence as needed.
-- The offline highlighter colors common tokens such as strings, comments and keywords. It uses simple rules, so some language-specific syntax may have no color. The editing controls apply to top-level fences starting in the first column. Scratch Space uses plain Markdown while drafting.
+- Cutting text inside a code block keeps its language and fences. Cutting from inside a block into a paragraph keeps the remaining code fenced. Backspace and Delete at the boundaries of neighboring paragraphs protect the delimiters.
+- The offline highlighter colors common tokens such as strings, comments and keywords. It uses simple rules, so some language-specific syntax may have no color. The editing controls support backtick and tilde fences, including space-indented fences. Scratch Space uses plain Markdown while drafting.
 
 ## Copy and paste
 
-Select the whole note with **Ctrl + A** or **Cmd + A** and copy to get the Markdown body without the toolbar, banner or YAML header. Pasting a copy of a tracked task gives it a new ID if its original still exists.
+Use **… → Copy note** from the sidebar or note menu, or select the whole note with **Ctrl + A** or **Cmd + A** and copy. Both copy the Markdown body without the toolbar, banner or YAML header. Use **Duplicate** to create a separate file that also keeps the header and banner.
+
+Drag across a section and copy to keep its Markdown. Selecting a whole heading, task, table, callout or fenced block includes its formatting. Selecting part of a formatted phrase keeps the surrounding emphasis or link. To copy just the code without fences, use **Copy** on the code block toolbar.
+
+Pasting in the same workspace tab updates relative inline links to known notes and attachments when you change folders. Copied tasks get new IDs if the originals still exist. The clipboard includes Markdown as plain text and an HTML version for apps that accept formatted content. Other apps decide which format to use.
 
 Fieldnotes prefers plain text when a spreadsheet or other app also offers a bitmap. HTML-only selections paste as text. An image or file without text goes through the attachment importer. Empty or unsupported clipboard contents leave the selection intact. Inside a table cell, pasted line breaks become spaces and literal pipes are escaped to keep the table intact.
 
@@ -166,4 +173,6 @@ Run `python tests/agents.py` to exercise the loopback launcher, model selection,
 
 Run `python tests/today.py` to check daily capture, deadlines, linking tasks across files, blocked states, Trash, restore conflicts and permanent deletion using temporary files.
 
-Run `python tests/clipboard.py` to test paste, selection replacement, continued typing, undo, redo and reopening saved Markdown. It dispatches clipboard events in Chromium without reading or changing your system clipboard.
+Run `python tests/clipboard.py` to test copying rendered selections, pasting across folders, continued typing, undo, redo and reopening saved Markdown. It dispatches clipboard events in Chromium without reading or changing your system clipboard.
+
+Run `python tests/editing.py` to check the filename title, legacy headings, code block boundaries, list editing and cut/paste behavior in a private Chromium workspace.

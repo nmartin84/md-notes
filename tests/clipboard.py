@@ -74,17 +74,17 @@ with sync_playwright() as pw:
 
     # Fresh note, Windows newlines, non-ASCII, paragraph and selection replacement.
     assert paste("One\r\n\r\nTwo 👩‍💻")
-    follow('# Paste\n\nOne\n\nTwo 👩‍💻EDIT')
+    follow('One\n\nTwo 👩‍💻EDIT')
     select("One")
     assert paste("Alpha",html='<h1>This fallback should be ignored</h1>')
-    assert raw()=='# Paste\n\nAlpha\n\nTwo 👩‍💻EDIT'
+    assert raw()=='Alpha\n\nTwo 👩‍💻EDIT'
     p.keyboard.press('Control+z')
-    assert raw()=='# Paste\n\nOne\n\nTwo 👩‍💻EDIT'
+    assert raw()=='One\n\nTwo 👩‍💻EDIT'
     p.keyboard.press('Control+Shift+z')
-    assert raw()=='# Paste\n\nAlpha\n\nTwo 👩‍💻EDIT'
+    assert raw()=='Alpha\n\nTwo 👩‍💻EDIT'
     select("Two")
     paste('Second',before=True)
-    assert disk()=='# Paste\n\nAlpha\n\nSecond 👩‍💻EDIT'
+    assert disk()=='Alpha\n\nSecond 👩‍💻EDIT'
     select_all()
     base=raw()
     paste()
@@ -150,6 +150,120 @@ with sync_playwright() as pw:
     assert p.locator('article .task').count()==1
     assert p.locator('article .callout').count()==1
 
+    # Use actual rendered ranges with different start/end nodes. Keep the
+    # DataTransfer across notes to test all the formats, not only plain text.
+    def drag(first,last=None,reverse=False):
+        p.evaluate("""([first,last,reverse])=>{
+          const a=editor().querySelector(first),b=editor().querySelector(last);
+          editor().focus();
+          if(reverse)getSelection().setBaseAndExtent(b,b.childNodes.length,a,0);
+          else getSelection().setBaseAndExtent(a,0,b,b.childNodes.length);
+        }""",[first,last or first,reverse])
+    def transfer(action='copy'):
+        return p.evaluate("""type=>{
+          window.clip=new DataTransfer();
+          const e=new ClipboardEvent(type,{bubbles:true,cancelable:true,clipboardData:window.clip});
+          editor().dispatchEvent(e);
+          if(!e.defaultPrevented)throw Error('Native UI text would be copied');
+          return window.clip.getData('text/plain')
+        }""",action)
+    def insert():
+        p.evaluate("""()=>editor().dispatchEvent(new ClipboardEvent('paste',
+                     {bubbles:true,cancelable:true,clipboardData:window.clip}))""")
+    rich=('# Release\n\n## Deployment\n\nRead **bold words** and *italics*, ~~old~~, ==marked== and `a.b`. '
+          'See [SQL guide](Paste.md#sql).\n\n> [!TIP] Remember\n> Make a backup.\n\n'
+          '- [x] Validate\n- [ ] Deploy\n\n'+table+'\n\n```sql\nselect id from users\n```')
+    replace(rich)
+    for first,last,expected in [
+        ('h1',None,'# Release'),('h2',None,'## Deployment'),
+        ('strong','em','**bold words** and *italics*'),
+        ('s',None,'~~old~~'),('mark',None,'==marked=='),('p code',None,'`a.b`'),
+        ('a',None,'[SQL guide](Paste.md#sql)'),
+        ('h4','blockquote p','> [!TIP] Remember\n> Make a backup.'),
+        ('li:first-child','li:last-child','- [x] Validate\n- [ ] Deploy'),
+        ('th:first-child','td:last-child',table),
+        ('pre code',None,'```sql\nselect id from users\n```'),
+        ('h1','pre code',rich)]:
+        drag(first,last,True)
+        assert transfer()==expected,first
+    html=p.evaluate("window.clip.getData('text/html')")
+    assert '<strong>bold words</strong>' in html and '<table>' in html and '<pre>' in html
+    assert 'Add tags' not in html and '<button' not in html and 'data-offset' not in html
+    select('words')
+    assert transfer()=='**words**'
+    insert()
+    assert raw()==rich
+    select('bold words')
+    assert transfer('cut')=='**bold words**'
+    assert raw()==rich.replace('**bold words**','')
+    p.keyboard.press('Control+z')
+    assert raw()==rich
+    drag('h2','li:last-child')
+    portion=rich[rich.index('## Deployment'):rich.index('\n\n| Service')]
+    assert transfer()==portion
+    p.keyboard.press('Control+End')
+    insert()
+    assert disk()==rich+'\n\n'+portion
+    assert p.locator('article .callout').count()==2 and p.locator('article .task').count()==4
+    p.keyboard.press('Control+z')
+    assert raw()==rich
+    replace('***both words*** and [**heavy** label](Paste.md)')
+    select('th wor')
+    assert transfer()=='***th wor***'
+    select('both words')
+    assert transfer('cut')=='***both words***'
+    assert raw()==' and [**heavy** label](Paste.md)'
+    select('heavy')
+    assert transfer()=='[**heavy**](Paste.md)'
+    replace('Paste here')
+    select('here')
+    insert()
+    assert disk()=='Paste [**heavy**](Paste.md)'
+    assert p.locator('article a strong').inner_text()=='heavy'
+    replace('prefix')
+    paste(file=True)
+    p.wait_for_function("!loading && docs[current].md.includes('clip.gif')")
+    drag('.mediaRow')
+    assert transfer()=='![clip](Attachments/clip.gif)'
+    cross=rich+'\n\n![clip](Attachments/clip.gif)\n\n`[example](Paste.md)`'
+    replace(cross)
+    select_all()
+    assert transfer()==cross
+    idle()
+    click('new')
+    p.fill('#composer [name=title]','Nested')
+    p.select_option('#destination','Notes')
+    p.press('#composer [name=title]','Enter')
+    p.wait_for_function("document.activeElement===editor()")
+    select_all()
+    insert()
+    expected=cross.replace('](Paste.md#sql)','](../Paste.md#sql)').replace('](Attachments/','](../Attachments/')
+    assert disk()==expected,raw()
+    assert p.locator('article a[data-act^="note:"]').count()==1
+    p.wait_for_function("document.querySelector('article .noteImage')?.naturalWidth===1")
+    assert p.locator('article .callout').count()==1 and p.locator('article .task').count()==2
+    assert p.locator('article table').count()==1 and p.locator('article pre code').inner_text()=='select id from users'
+    # The menu command should also work on a note that is not open.
+    p.evaluate("""()=>Object.defineProperty(navigator,'clipboard',{value:{write:async items=>{
+        const dt=new DataTransfer();
+        for(const type of items[0].types)dt.setData(type,await (await items[0].getType(type)).text());
+        window.clip=dt;window.menuCopied=true;
+    }}})""")
+    src=p.evaluate("paths.get('Copy.md')")
+    p.evaluate("id=>manageNote(id)",src)
+    click('copyNote:'+str(src))
+    p.wait_for_function('window.menuCopied')
+    assert p.evaluate("window.clip.getData('text/plain')")==cross
+    replace('Replace me')
+    select_all()
+    insert()
+    assert disk()==expected
+    p.reload()
+    p.wait_for_selector('#rendered')
+    assert raw()==expected
+    assert p.locator('article table').count()==1 and p.locator('article .task').count()==2
+    p.evaluate("goto(paths.get('Copy.md'))")
+
     # Copying a tracked task must leave both copies independently editable.
     marker='0123456789abcdef'
     pair=('- [ ] <!--fn:'+marker+' flag=critical--> Validate\n'
@@ -161,7 +275,7 @@ with sync_playwright() as pw:
     assert raw()==pair
     p.keyboard.press('Control+End')
     paste('\n\n'+pair_copy)
-    board=p.evaluate("()=>{const b=taskBoard();return [b.duplicates.size,b.rows.filter(t=>t.text==='Deploy').map(t=>t.wait[0])]}")
+    board=p.evaluate("()=>{const b=taskBoard();return [b.duplicates.size,b.rows.filter(t=>t.id===current&&t.text==='Deploy').map(t=>t.wait[0])]}")
     assert board[0]==0 and len(board[1])==2 and board[1][0]!=board[1][1],board
     assert disk().startswith(pair)
 
@@ -179,9 +293,9 @@ with sync_playwright() as pw:
     # Image-only paste must import, release the busy lock and restore typing.
     replace('Image')
     paste(file=True)
-    p.wait_for_function("!loading && docs[current].md.includes('clip.gif')")
+    p.wait_for_function("!loading && docs[current].md.includes('clip%202.gif')")
     p.wait_for_function("document.querySelector('article img.noteImage')?.naturalWidth===1")
-    follow('Image\n\n![clip](Attachments/clip.gif)\n\nEDIT')
+    follow('Image\n\n![clip 2](Attachments/clip%202.gif)\n\nEDIT')
     # A rejected attachment must also leave the editor usable.
     replace('Keep this')
     p.evaluate("""()=>{

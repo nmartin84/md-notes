@@ -614,7 +614,10 @@ article .check{display:inline}
 #rendered{outline:none;caret-color:var(--blue);min-height:54vh;cursor:text}
 #rendered a{cursor:pointer}
 #rendered [data-offset]{white-space:pre-wrap}
-#rendered .meta,#rendered .cover{user-select:none;cursor:default}
+.pageHeading{padding:0 var(--inset);overflow-wrap:anywhere;cursor:default;user-select:none;-webkit-user-select:none}
+#pageTitle{margin:0;user-select:none;-webkit-user-select:none}
+#rendered h1{font-size:25px;margin:20px 0 10px;scroll-margin-top:calc(var(--head) + 22px)}
+#rendered .cover,.codeTools{user-select:none;cursor:default}
 #rendered ::selection,#rendered::selection{background:#c9dcff;color:#12294c}
 #rendered .tail{min-height:1.65em;margin-bottom:0}
 #rendered .tail:only-child:before{content:'Start writing…';color:#8593a9;pointer-events:none;position:absolute}
@@ -648,12 +651,13 @@ article .check{display:inline}
 .coverChoices button{display:grid;grid-template-columns:minmax(0,1fr);padding:4px 4px 8px;white-space:normal}
 .coverChoices button[aria-pressed=true]{border-color:var(--blue);background:var(--active);color:var(--blue)}
 .coverChoices .cover{height:74px;border-radius:6px}
-#rendered .date:only-child{border:0}
-#rendered .meta{gap:8px;line-height:1.45;margin-bottom:20px}
+.pageHeading .date:only-child{border:0}
+.pageHeading .meta{gap:8px;line-height:1.45;margin-bottom:10px}
+.pageHeading .tagForm input{user-select:text}
+@media(max-width:520px){#pageTitle{font-size:27px}}
 .meta .editTags{border:1px dashed #becee5;border-radius:6px;padding:4px 8px;gap:4px;font-size:12.5px;background:#fafcff;color:#456081}
 .meta .editTags:hover{background:var(--active);color:var(--blue)}
 .meta .editTags svg{width:14px;height:14px}
-#rendered .meta:first-child{margin-top:0}
 #rendered .tail:only-child:before{content:none}
 #rendered .tail.blank:before{content:'Type / for commands or [[ to link a note…';pointer-events:none;color:#8192ab;position:absolute}
 .tagForm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:100%}
@@ -1543,7 +1547,7 @@ async function loadImages(){
  }
 }
 rules.text=(ts,i)=>esc(ts[i].content).replace(/==([^=\n]+)==/g,'<mark>$1</mark>');
-rules.table_open=()=>'<div class="tablebox"><table>';
+rules.table_open=(tokens,i,options,env,renderer)=>'<div class="tablebox"><table'+renderer.renderAttrs(tokens[i])+'>';
 rules.table_close=()=>'</table></div>';
 const inline=(s,id)=>md.renderInline(s,{doc:docs[id]});
 function checkbox(id,line,text,done){
@@ -1714,9 +1718,18 @@ function markdown(id,scrap=false,caret=-1){
   if(scrap)return html;
   return '<span data-offset="'+rawPos(start)+'" data-end="'+rawPos(end)+'">'+(html||marker)+'</span>';
  }
- let meta=false,cells=[];
+ let cells=[];
  for(let i=0;i<tokens.length;i++){
   const t=tokens[i],next=tokens[i+1],line=t.map?.[0];
+  // Record the source extent of structural elements. Their punctuation is
+  // absent from the text nodes used for ordinary caret movement.
+  if(!scrap&&t.map&&(['heading_open','list_item_open','blockquote_open','table_open','hr'].includes(t.type)||
+    (t.type==='paragraph_open'&&next?.children?.some(c=>c.type==='image')))){
+   let last=t.map[1]-1;
+   while(last>line&&!lines[last].trim())last--;
+   t.attrSet('data-block-start',String(rawPos(starts[line])));
+   t.attrSet('data-block-end',String(rawPos(starts[last]+lines[last].length)));
+  }
   if(t.type==='tr_open'){
    const raw=lines[line],bars=[...raw.matchAll(/(?<!\\)\|/g)].map(m=>m.index);
    if(!raw.trimStart().startsWith('|'))bars.unshift(-1);
@@ -1728,11 +1741,7 @@ function markdown(id,scrap=false,caret=-1){
   }
   if(t.type==='heading_open'&&!scrap){
    t.attrSet('id','h'+line);
-   if(t.tag!=='h1'||meta)heads.push([line,next.content.replaceAll(marker,'')]);
-   else{
-    meta=true;
-    htmlToken(tokens[i+2],'</h1>'+noteHeader(d));
-   }
+   heads.push([line,next.content.replaceAll(marker,'')]);
   }
   if(t.type==='blockquote_open'&&next?.type==='paragraph_open'){
    const content=tokens[i+2],m=content.content.match(/^\[!(NOTE|TIP|WARNING|IMPORTANT|CAUTION)\][ \t]*([^\n]*)/i);
@@ -1776,8 +1785,9 @@ function markdown(id,scrap=false,caret=-1){
   }
   if(t.type==='fence'||t.type==='code_block'){
    const fenced=t.type==='fence',start=starts[line],last=t.map[1]-1;
-   const plain=fenced&&lines[line].startsWith(t.markup);
-   const closed=plain&&last>line&&new RegExp('^ {0,3}'+t.markup[0]+'{'+t.markup.length+',}\\s*$').test(lines[last]);
+   const pad=lines[line].match(/^ */)[0].length;
+   const plain=fenced&&lines[line].startsWith(t.markup,pad);
+   const closed=plain&&last>line&&new RegExp('^ *'+t.markup[0]+'{'+t.markup.length+',}\\s*$').test(lines[last]);
    const info=t.info.trim().split(/\s+/)[0],key=info.toLowerCase();
    const first=starts[line+(fenced?1:0)],until=starts[last]+lines[last].length;
    if(plain&&!scrap&&!closed&&(line===last||caret>=start&&caret<=start+lines[line].length)){
@@ -1788,14 +1798,13 @@ function markdown(id,scrap=false,caret=-1){
    const end=closed?Math.max(first,starts[last]-1):until;
    const text=plain?source.slice(first,end):t.content.replace(/\n$/,'');
    const html=run(colorCode(text,languageAliases.get(key)??key),Math.min(first,until),end);
-   const attrs='data-start="'+rawPos(start)+'" data-until="'+rawPos(until)+'" data-closed="'+Number(closed)+'" data-fence="'+esc(t.markup)+'"';
+   const attrs='data-start="'+rawPos(start)+'" data-pad="'+pad+'" data-until="'+rawPos(until)+'" data-closed="'+Number(closed)+'" data-fence="'+esc(t.markup)+'"';
    htmlToken(t,codePanel(html,info,attrs,plain&&!scrap,!text.replaceAll(marker,'')));
   }
  }
  let html=md.renderer.render(tokens,md.options,env);
- if(!scrap&&!meta)html=noteHeader(d)+html;
  if(!scrap&&(!ghost||caret!==d.md.length||!html.includes(marker))){
-  const blank=!d.md.trim()||/^# [^\n]+\s*$/.test(d.md);
+  const blank=!d.md.trim();
   html+='<p class="tail'+(blank?' blank':'')+'">'+run(marker,source.length,source.length)+'</p>';
  }
  return {html,heads};
@@ -1935,13 +1944,16 @@ function withTags(d,tags){
  if(check.headerError||!check.front||JSON.stringify(check.tags)!==JSON.stringify(tags))throw Error('This tags field uses an unsupported YAML format. Use a simple list of tag names.');
  return front;
 }
-const fullText=d=>d.bom+(d.front+(d.front&&d.md&&!d.front.endsWith('\n')?'\n':'')+d.md).replaceAll('\n',d.eol);
+function fullText(d){
+ const prefix=d.front+(d.titleLine||'');
+ return d.bom+(prefix+(prefix&&d.md&&!prefix.endsWith('\n')?'\n':'')+d.md).replaceAll('\n',d.eol);
+}
 function noteHeader(d){
  return '<div class="meta" contenteditable="false"><span class="date">'+ic('calendar')+esc(d.date)+'</span>'+
   d.tags.map(tag).join('')+button('tags',ic(d.tags.length?'edit':'plus')+(d.tags.length?'Edit tags':'Add tags'),'editTags')+'</div>';
 }
 function editTags(){
- const d=docs[current],meta=editor().querySelector('.meta');
+ const d=docs[current],meta=document.querySelector('.pageHeading .meta');
  if(!meta)return;
  hideBar();
  meta.innerHTML='<form class="tagForm">'+ic('tag')+'<input type="text" name="tags" aria-label="Tags" placeholder="Separate tags with commas" autocomplete="off"><button type="submit" class="primary">Save tags</button>'+button('cancelTags','Cancel','bare','','type="button"')+'<div class="warn" role="alert"></div></form>';
@@ -1960,8 +1972,14 @@ function editTags(){
  };
 }
 
-function parsed(raw){
- return {bom:raw.startsWith('\uFEFF')?'\uFEFF':'',eol:raw.match(/\r\n?|\n/)?.[0]||'\n',...headerData(raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'))};
+function parsed(raw,title){
+ const data=headerData(raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n'));
+ // Older notes started with a generated H1. Preserve it on disk without
+ // exposing it to the editor. Other headings remain ordinary body content.
+ const heading=data.md.match(/^# ([^\n]+)(?:\n\n?|$)/);
+ const titleLine=heading&&heading[1]===title?heading[0]:'';
+ data.md=data.md.slice(titleLine.length);
+ return {bom:raw.startsWith('\uFEFF')?'\uFEFF':'',eol:raw.match(/\r\n?|\n/)?.[0]||'\n',titleLine,...data};
 }
 async function scan(handle){
  const files=[],dirs=[''],assets=new Map(),skipped=[];
@@ -1986,7 +2004,7 @@ async function scan(handle){
      dirs.push(path);await walk(entry,path);
     }else if(/\.md$/i.test(entry.name)){
      const {raw,time}=await readFile(entry),saved=state.notes[path],p=saved?.project;
-     files.push({title:entry.name.slice(0,-3),folder,file:entry.name,handle:entry,dir,raw,...parsed(raw),
+     files.push({title:entry.name.slice(0,-3),folder,file:entry.name,handle:entry,dir,raw,...parsed(raw,entry.name.slice(0,-3)),
       date:dateOf(time),fresh:time,cover:saved?.cover,project:Number.isInteger(p)&&state.projects[p]?p:-1,pinned:saved?.pinned===true});
     }else if(!entry.name.startsWith('.'))assets.set(path,{handle:entry});
    }catch{skipped.push(path)}
@@ -2105,7 +2123,7 @@ async function recover(action){
   busy(true);
   try{
    const handle=await r.dir.getFileHandle(r.file),{raw,time}=await readFile(handle);
-   Object.assign(r,{handle,raw,...parsed(raw),date:dateOf(time),fresh:time,error:'',dirty:false});
+   Object.assign(r,{handle,raw,...parsed(raw,r.title),date:dateOf(time),fresh:time,error:'',dirty:false});
    changed.delete(r);indexNote(r);inlineDoc=null;render(false);
   }catch(e){notify('Cannot reload this file. Download your changes before closing.')}
   finally{busy(false)}
@@ -2135,7 +2153,7 @@ async function addDoc(title,folder,md,project=-1,unique=false){
  const dir=await directory(folder);
  const base=title;
  for(let i=2;unique&&await existing(dir,title+'.md');i++)title=base+' '+i;
- const r={dir,title,folder,file:title+'.md',...parsed(md),raw:null,project,pinned:false,date:dateOf(Date.now()),fresh:Date.now()};
+ const r={dir,title,folder,file:title+'.md',...parsed(md,title),raw:null,project,pinned:false,date:dateOf(Date.now()),fresh:Date.now()};
  if(docs.some(d=>pathOf(d)===pathOf(r)))throw Error('This filename is already in use.');
  await writeChecked(r,md);
  indexNote(r);
@@ -2218,7 +2236,7 @@ async function moveFile(id,title,folder,project,updateLinks=false){
   p.path=to;
  }
  if(updates.has(d)){d.md=updates.get(d);updates.delete(d)}
- Object.assign(d,copy,{title,folder,project,fresh:Date.now(),date:dateOf(Date.now())});
+ Object.assign(d,copy,parsed(text,title),{title,folder,project,fresh:Date.now(),date:dateOf(Date.now())});
  indexNote(d);
  rebuildPaths();
  for(const [doc,body] of updates){doc.md=body;queue(doc)}
@@ -2329,6 +2347,12 @@ function domPoint(pos,bias){
  return [best.node,i];
 }
 function restore(a,b=a,below=false){
+ // The end of a file ending in a fence is outside its code. Mapping it
+ // to the closest visible character would put typing on the closing line.
+ if(!below&&a===b&&a===docs[current].md.length){
+  const panel=editor().querySelector('.codePanel[data-closed="1"][data-until="'+a+'"]');
+  if(panel)below=true;
+ }
  const tail=below&&editor().querySelector('.tail [data-offset]')?.firstChild;
  if(tail){
   editor().focus({preventScroll:true});getSelection().collapse(tail,0);affinity=null;return;
@@ -2358,7 +2382,8 @@ function repaint(a,b=a,below=false){
 function updateText(text,a,b=a,below=false){
  const d=docs[current];
  d.md=text;queue(d,500);repaint(a,b,below);
-
+ const date=document.querySelector('.pageHeading .date');
+ if(date&&date.textContent!==d.date)date.innerHTML=ic('calendar')+esc(d.date);
 }
 const onTail=()=>!!getSelection().anchorNode?.parentElement?.closest('.tail')&&!affinity;
 function rememberEdit(sel,typing=false){
@@ -2378,10 +2403,155 @@ function historyStep(back){
 }
 function replaceRange(sel,text,typing=false){
  const {a,b}=sel,raw=docs[current].md;
+ if(a!==b){
+  const {close,open}=fenceEdges(a,b);
+  if(close)text=close+'\n\n'+text;
+  if(open)text+='\n\n'+open;
+ }
  rememberEdit(sel,typing&&a===b);
  const next=a+text.length;
  undo.at(-1).next=next;
  updateText(raw.slice(0,a)+text+raw.slice(b),next);
+}
+// Read the actual list marker, separate from the marker for the *next*
+// item. In particular "3. " and an unchecked box are not the current prefix.
+function listLine(start,raw=docs[current].md){
+ const el=editor()?.querySelector('li[data-block-start="'+start+'"]');
+ if(!el)return null;
+ const newline=raw.indexOf('\n',start),end=newline<0?raw.length:newline;
+ const line=raw.slice(start,end);
+ const m=line.match(/^((?:[ \t]*>[ \t]?)*)([ \t]*)([-+*]|\d+[.)])([ \t]+)(?:\[([ xX])\](?:[ \t]+|$))?/);
+ if(!m)return null;
+ const [,quote,indent,bullet,gap,box]=m;
+ const hidden=box===undefined?'':line.slice(m[0].length).match(taskMark)?.[0]||'';
+ const body=start+m[0].length+hidden.length;
+ const number=parseInt(bullet,10);
+ const prefix=quote+indent+(Number.isNaN(number)?bullet:number+1+bullet.at(-1))+gap+(box===undefined?'':'[ ] ');
+ return {el,start,end,body,quote,indent,bullet,gap,box,hidden,number,prefix};
+}
+function listAt(pos){
+ const raw=docs[current].md;
+ return listLine(pos?raw.lastIndexOf('\n',pos-1)+1:0,raw);
+}
+// Only adjust an existing, sequential ordered run. Leave hand-numbered
+// lists and unrelated Markdown (including nested code) alone.
+function shiftNumbers(item,delta,include=false){
+ let raw=docs[current].md,number=item.number,changes=[];
+ if(!Number.isFinite(number))return raw;
+ if(include)number--;
+ for(let el=include?item.el:item.el.nextElementSibling;el?.matches('li');el=el.nextElementSibling){
+  const next=listLine(+el.dataset.blockStart,raw);
+  if(!next||next.number!==++number||next.bullet.at(-1)!==item.bullet.at(-1))break;
+  changes.push([next.start+next.quote.length+next.indent.length,next.bullet.length-1,String(next.number+delta)]);
+ }
+ for(const [pos,len,str] of changes.reverse())raw=raw.slice(0,pos)+str+raw.slice(pos+len);
+ return raw;
+}
+function indentList(sel,item,out){
+ const raw=docs[current].md,prev=item.el.previousElementSibling;
+ if(!out&&!prev)return;
+ const parent=item.el.parentElement.closest('li');
+ const base=out?parent:prev;
+ const context=base&&listLine(+base.dataset.blockStart);
+ const width=context?context.bullet.length+context.gap.length:2;
+ const n=out?Math.min(item.indent.length,width):width;
+ if(!n)return;
+ let end=+item.el.dataset.blockEnd;
+ for(let el=item.el.nextElementSibling;el&&+el.dataset.blockStart<sel.b;el=el.nextElementSibling)end=+el.dataset.blockEnd;
+ const offset=item.quote.length;
+ let pos=item.start,a=sel.a,b=sel.b;
+ const body=raw.slice(item.start,end).split('\n').map(line=>{
+  const at=pos+offset;
+  pos+=line.length+1;
+  if(!line.trim()||!line.startsWith(item.quote))return line;
+  const count=out?-Math.min(n,line.slice(offset).match(/^[ \t]*/)[0].length):n;
+  if(sel.a>=at)a+=Math.max(count,at-sel.a);
+  if(sel.b>=at)b+=Math.max(count,at-sel.b);
+  return line.slice(0,offset)+(out?line.slice(offset-count):' '.repeat(count)+line.slice(offset));
+ }).join('\n');
+ rememberEdit(sel);
+ updateText(raw.slice(0,item.start)+body+raw.slice(end),a,b);
+}
+function leaveList(item,sel){
+ if(item.el.parentElement.closest('li')&&item.indent){indentList(sel,item,true);return}
+ const raw=shiftNumbers(item,-1);
+ const left=raw.slice(0,item.start),right=raw.slice(item.end);
+ const before=left+(left&&!left.endsWith('\n\n')?'\n':'')+item.quote;
+ const after=raw.slice(item.body,item.end)+(right.startsWith('\n')&&!right.startsWith('\n\n')?'\n':'')+right;
+ rememberEdit(sel);
+ updateText(before+after,before.length);
+}
+function listInput(item,sel,type){
+ const raw=docs[current].md;
+ let {a,b}=sel;
+ if(a<item.body||b>item.end)return false;
+ if(a===b){
+  const seg=segments.find(s=>s.node===getSelection().anchorNode);
+  if(seg){
+   for(const f of copyMarks(seg)){
+    if(a===f.start+f.open.length&&f.start>=item.body)a=b=f.start;
+    else if(a===f.end-f.close.length&&f.end<=item.end)a=b=f.end;
+   }
+  }
+ }
+ if(type==='insertLineBreak'){
+  const pad=item.indent+' '.repeat(item.bullet.length+item.gap.length);
+  replaceRange({a,b},'  \n'+item.quote+pad);return true;
+ }
+ if(a===b&&type.endsWith('Backward')&&a===item.body){
+  leaveList(item,sel);return true;
+ }
+ if(a===b&&type.endsWith('Forward')&&a===item.end){
+  const next=listLine(a+1);
+  if(!next)return false;
+  if(next.box!==undefined||item.el.nextElementSibling!==next.el){restore(next.body);return true}
+  const source=shiftNumbers(next,-1);
+  rememberEdit(sel);
+  updateText(source.slice(0,a)+source.slice(next.body),a);
+  return true;
+ }
+ if(type!=='insertParagraph')return false;
+ if(a===b&&!raw.slice(item.body,item.end).trim()){
+  leaveList(item,sel);return true;
+ }
+ const source=shiftNumbers(item,1);
+ rememberEdit(sel);
+ if(a===b&&a===item.body){
+  // Keep the original task ID and completion state with the existing text.
+  const blank=item.quote+item.indent+item.bullet+item.gap+(item.box===undefined?'':'[ ] ');
+  const prefix=raw.slice(item.start,item.body).replace(/^((?:[ \t]*>[ \t]?)*[ \t]*)\d+([.)])/,(_,lead,sep)=>lead+(item.number+1)+sep);
+  const left=source.slice(0,item.start)+blank+'\n'+prefix;
+  updateText(left+source.slice(b),left.length);
+ }else{
+  const left=source.slice(0,a)+'\n'+item.prefix;
+  updateText(left+source.slice(b),left.length);
+ }
+ return true;
+}
+function cutList(sel,range){
+ const item=listLine(range.a);
+ if(!item)return false;
+ let last=item,count=1;
+ while(+last.el.dataset.blockEnd<range.b){
+  const next=last.el.nextElementSibling;
+  if(!next?.matches('li'))return false;
+  last=listLine(+next.dataset.blockStart);
+  if(!last)return false;
+  count++;
+ }
+ if(+last.el.dataset.blockEnd!==range.b)return false;
+ const raw=shiftNumbers(last,-count);
+ let a=range.a,b=range.b,caret=a;
+ if(last.el.nextElementSibling&&raw[b]==='\n'){
+  b++;
+  const next=raw.slice(b).match(/^(?:[ \t]*>[ \t]?)*[ \t]*(?:[-+*]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?/);
+  if(next)caret+=next[0].length+(raw.slice(b+next[0].length).match(taskMark)?.[0].length||0);
+ }else if(item.el.previousElementSibling&&raw[a-1]==='\n'){
+  a--;caret=a;
+ }
+ rememberEdit(sel);
+ updateText(raw.slice(0,a)+raw.slice(b),caret);
+ return true;
 }
 function extension(prefix){
  const m=prefix.match(/^((?:\s*>\s*)*\s*)(?:(\d+)([.)])|([-*+]))\s+(\[[ xX]\]\s+)?/);
@@ -2389,9 +2559,29 @@ function extension(prefix){
  return prefix.match(/^(?:\s*>\s*)+/)?.[0]||'';
 }
 function fenceRange(panel){
- const {start,until,fence,closed}=panel.dataset;
+ const {start,until,fence,closed,pad}=panel.dataset;
  const run=panel.querySelector('[data-offset]');
- return {start:+start,until:+until,fence,closed:closed==='1',first:+run.dataset.offset,last:+run.dataset.end};
+ return {start:+start,until:+until,pad:+pad,fence,closed:closed==='1',first:+run.dataset.offset,last:+run.dataset.end};
+}
+// A selection can start in one code block and finish in another. Balance
+// both the clipboard fragment and the portion left in the document.
+function fenceEdges(a,b){
+ const raw=docs[current].md,edges={head:'',tail:'',close:'',open:''};
+ for(const panel of editor().querySelectorAll('.codePanel[data-closed="1"]')){
+  const {start,until,first,last}=fenceRange(panel);
+  const head=raw.slice(start,first),tail=(last===first&&raw[last]!=='\n'?'\n':'')+raw.slice(last,until);
+  if(a>=first&&a<=last&&b>=until){edges.head=head;edges.close=tail}
+  if(a<=start&&b>=first&&b<=last){edges.tail=tail;edges.open=head}
+ }
+ return edges;
+}
+function fenceBoundary(pos,back,raw){
+ for(const panel of editor().querySelectorAll('.codePanel[data-fence]:not([data-fence=""])')){
+  const at=Number(back?panel.dataset.until:panel.dataset.start);
+  const gap=back?pos-at:at-pos;
+  if(gap>=0&&gap<=2&&/^\n*$/.test(raw.slice(Math.min(pos,at),Math.max(pos,at))))return true;
+ }
+ return false;
 }
 function editingPanel(sel){
  if(!sel)return null;
@@ -2401,8 +2591,8 @@ function editingPanel(sel){
  return sel.a>=first&&sel.b<=last?panel:null;
 }
 function languageChange(select){
- const {start,fence,first}=fenceRange(select.closest('.codePanel'));
- const raw=docs[current].md,at=start+fence.length;
+ const {start,pad,fence,first}=fenceRange(select.closest('.codePanel'));
+ const raw=docs[current].md,at=start+pad+fence.length;
  const old=raw.slice(at,first).match(/^[ \t]*\S*/)[0];
  const value=select.value;
  rememberEdit({a:first,b:first});
@@ -2421,8 +2611,8 @@ async function copyCode(panel){
  }
 }
 function exitCode(panel){
- const {first,until,closed,fence}=fenceRange(panel),raw=docs[current].md;
- const closing=closed?'':(raw[until-1]==='\n'?'':'\n')+fence;
+ const {first,until,closed,fence,pad}=fenceRange(panel),raw=docs[current].md;
+ const closing=closed?'':(raw[until-1]==='\n'?'':'\n')+' '.repeat(pad)+fence;
  const rest=raw.slice(until);
  const gap='\n'.repeat(Math.max(0,(rest.trim()?4:2)-rest.match(/^\n*/)[0].length));
  const next=raw.slice(0,until)+closing+gap+rest;
@@ -2430,8 +2620,9 @@ function exitCode(panel){
  updateText(next,until+closing.length+2);
 }
 function editCode(panel,sel,type,value){
- const raw=docs[current].md,{first,last,start,until,fence,closed}=fenceRange(panel);
+ const raw=docs[current].md,{first,last,start,until,fence,closed,pad}=fenceRange(panel);
  let {a,b}=sel;
+ let cursor;
  const prefix=raw.slice(raw.lastIndexOf('\n',a-1)+1,a);
  if(type.startsWith('delete')){
   if(a===b){
@@ -2453,15 +2644,20 @@ function editCode(panel,sel,type,value){
   if(type==='indent'&&a===b)value='  ';
   else{
    a-=prefix.length;
+   if(sel.a===sel.b){
+    const end=raw.indexOf('\n',b);
+    b=end<0?last:Math.min(last,end);
+   }
    const lines=raw.slice(a,b).split('\n');
    value=lines.map((s,i)=>!s&&i===lines.length-1&&i?'':type==='indent'?'  '+s:s.replace(/^(?: {1,2}|\t)/,'')).join('\n');
+   if(sel.a===sel.b)cursor=Math.max(a,sel.a+value.length-(b-a));
   }
  }else if(!type.startsWith('insert')||value==null)return;
  const code=raw.slice(first,a)+value+raw.slice(b,last);
  // Grow both delimiters if a pasted example would otherwise close this fence.
  let size=fence.length;
  for(const m of code.matchAll(new RegExp('^ {0,3}('+fence[0]+'{3,})[ \\t]*$','gm')))size=Math.max(size,m[1].length+1);
- const extra=fence[0].repeat(size-fence.length),next=a+value.length+extra.length;
+ const extra=fence[0].repeat(size-fence.length),next=(cursor??(a+value.length))+extra.length;
  let after=raw.slice(last);
  if(closed){
   const close=raw.lastIndexOf('\n',until-1)+1;
@@ -2470,7 +2666,7 @@ function editCode(panel,sel,type,value){
  rememberEdit(sel,type==='insertText'&&a===b&&!/\s/.test(value));
  undo.at(-1).next=next;
  const multi=sel.a!==sel.b&&(type==='indent'||type==='outdent');
- updateText(raw.slice(0,start)+extra+raw.slice(start,first)+code+after,multi?a+extra.length:next,next);
+ updateText(raw.slice(0,start+pad)+extra+raw.slice(start+pad,first)+code+after,multi?a+extra.length:next,next);
 }
 // A final table, rule, reference, image or closed fence has no editable
 // position after its last delimiter. Keep the source byte-for-byte until
@@ -2498,10 +2694,22 @@ function editInput(type,value,sel=selected()){
   value=(raw.endsWith('\n')?'\n':'\n\n')+(value||'');
   type='insertFromPaste';
  }
- const start=raw.lastIndexOf('\n',a-1)+1,line=raw.slice(start,a);
+ const start=a?raw.lastIndexOf('\n',a-1)+1:0,line=raw.slice(start,a);
  if(type==='historyUndo'||type==='historyRedo'){historyStep(type==='historyUndo');return}
  const panel=editingPanel(sel);
  if(panel){editCode(panel,sel,type,value);return}
+ if(a===b&&type.startsWith('delete')&&fenceBoundary(a,type.endsWith('Backward'),raw))return;
+ if(type==='insertParagraph'||type==='insertLineBreak'||type.startsWith('delete')){
+  const item=listLine(start,raw);
+  if(item&&!onTail()&&listInput(item,sel,type))return;
+ }
+ if(a!==b&&type.startsWith('insert')){
+  const edges=fenceEdges(a,b);
+  if(edges.open||edges.close){
+   replaceRange(sel,type==='insertParagraph'||type==='insertLineBreak'?'':value||'');
+   return;
+  }
+ }
  if(type==='insertFromPaste'&&value){
   const next=raw.slice(0,a)+value;
   if((b===raw.length||raw[b]==='\n'||value.includes('\n'))&&pasteEndsBlock(next)){
@@ -2518,10 +2726,11 @@ function editInput(type,value,sel=selected()){
   }
  }
  if(type==='insertParagraph'&&a===b&&getSelection().anchorNode?.parentElement?.closest('.openingCode')){
-  const fence=line.match(/^(`{3,}|~{3,})/)?.[1];
+  const fence=line.match(/^ *(?:`{3,}|~{3,})/)?.[0];
   if(fence){
+   const pad=line.match(/^ */)[0];
    rememberEdit(sel);
-   updateText(raw.slice(0,a)+'\n\n'+fence+raw.slice(b),a+1);
+   updateText(raw.slice(0,a)+'\n'+pad+'\n'+fence+raw.slice(b),a+1+pad.length);
    return;
   }
  }
@@ -2997,14 +3206,14 @@ async function writeProposal(d,base,next){
   draft=next;$('draft').value=next;return;
  }
  if(docs[current]!==d||!editor())throw Error('Reopen the original note before applying edits.');
- const data=headerData(next);
+ const data=parsed(next,d.title);
  if(data.headerError&&!d.headerError)throw Error('The proposed YAML header is invalid. Ask the agent to correct it.');
  if(d.front&&!data.front)throw Error('The proposal removes the file header. Ask the agent to keep the YAML header.');
  await flush(d);
  if(d.error||changed.has(d)||chatSource(d)!==base)throw Error('Resolve pending edits before applying changes.');
  // This verifies the handle and exact disk bytes under the same write lock as normal saves.
  await writeChecked(d,d.bom+next.replaceAll('\n',d.eol));
- Object.assign(d,data,{fresh:Date.now(),date:dateOf(Date.now())});
+ Object.assign(d,data,{bom:d.bom,eol:d.eol,fresh:Date.now(),date:dateOf(Date.now())});
  indexNote(d);inlineDoc=null;render(false);
 }
 function agentChat(diagram=false,selection=''){
@@ -3377,7 +3586,7 @@ function clipboardHTML(html){
  return parts.join('');
 }
 function clipboardText(data,fallback){
- let text=data?.getData('text/plain')||fallback||'';
+ let text=data?.getData('text/markdown')||data?.getData('text/plain')||fallback||'';
  if(!text&&data){
   const html=data.getData('text/html');
   if(html)text=clipboardHTML(html);
@@ -3387,16 +3596,45 @@ function clipboardText(data,fallback){
  // Zero-width spaces are also used as unsaved caret markers by the renderer.
  return text.replace(/\r\n?/g,'\n').replace(/^\uFEFF|[\0\u200b]/g,'');
 }
+// Put copied items back into the list without leaving an empty bullet or
+// introducing blank paragraphs between siblings.
+function pasteList(sel,text){
+ const item=listAt(sel.a);
+ if(!item||onTail())return false;
+ const before=sel.a===item.body,after=sel.a===+item.el.dataset.blockEnd;
+ if(!before&&!after)return false;
+ const lines=text.split('\n'),prefix=item.quote+item.indent;
+ const numbered=Number.isFinite(item.number);
+ let n=0;
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i];
+  if(!line.startsWith(prefix))return false;
+  const match=line.slice(prefix.length).match(/^([-+*]|\d+[.)])[ \t]+/);
+  if(!match){
+   if(!n||!/^[ \t]+\S/.test(line.slice(prefix.length)))return false;
+   continue;
+  }
+  if(match[1].at(-1)!==item.bullet.at(-1))return false;
+  if(numbered)lines[i]=prefix+(item.number+(before?0:1)+n)+line.slice(prefix.length+match[1].length-1);
+  n++;
+ }
+ const raw=shiftNumbers(item,n,before),at=before?item.start:sel.a;
+ const left=raw.slice(0,at)+(before?'':'\n')+lines.join('\n');
+ rememberEdit(sel);
+ updateText(left+(before?'\n':'')+raw.slice(at),left.length);
+ return true;
+}
 function pasteIntoNote(e,data,fallback){
  if(e.defaultPrevented)return;
  const host=editor(),scratch=e.target===$('draft');
  if(!scratch&&(!host||!host.contains(e.target)||e.target.closest('input,textarea,select,button,[contenteditable=false]')))return;
  const files=Array.from(data?.files||[]);
+ const clip=sourceCopy(data);
  // A textarea already handles ordinary text, selection and undo natively.
- if(scratch&&!files.length&&data?.getData('text/plain')&&!data.getData('text/plain').includes('\0'))return;
+ if(scratch&&!clip&&!files.length&&data?.getData('text/plain')&&!data.getData('text/plain').includes('\0'))return;
  e.preventDefault();
  if(loading||modal.open)return;
- let text=clipboardText(data,fallback);
+ let text=clip?clip.text:clipboardText(data,fallback);
  if(!scratch&&composing){
   const saved=composing;composing=null;
   if(saved.host===host)repaint(saved.a,saved.b);
@@ -3408,7 +3646,7 @@ function pasteIntoNote(e,data,fallback){
  }
  if(scratch){
   const el=e.target;
-  el.setRangeText(text,el.selectionStart,el.selectionEnd,'end');draft=el.value;
+  el.setRangeText(clip?copiedText(clip,'Scratch'):text,el.selectionStart,el.selectionEnd,'end');draft=el.value;
   return;
  }
  let sel=selected();
@@ -3420,6 +3658,22 @@ function pasteIntoNote(e,data,fallback){
  }
  const range=getSelection().rangeCount?getSelection().getRangeAt(0):null;
  const cell=range?.startContainer.parentElement?.closest('td,th');
+ if(clip&&!editingPanel(sel)){
+  const doc=docs[current],raw=doc.md;
+  text=copiedText(clip,doc.folder);
+  const target=range&&!range.collapsed?copyRange():null;
+  if(target&&(clip.block||!target.block)&&!target.repair)sel={a:target.a,b:target.b};
+  if(!clip.block){
+   // A paste inside the same formatting should not nest identical markers.
+   const node=getSelection().anchorNode;
+   const segment=range?.collapsed&&segments.find(s=>s.node===node);
+   const surrounding=target?.inside||(segment?copyMarks(segment).reverse():[]);
+   for(const {open,close} of surrounding){
+    if(text.startsWith(open)&&text.endsWith(close)&&text.length>open.length+close.length)
+     text=text.slice(open.length,-close.length);
+   }
+  }
+ }
  if(cell&&cell.contains(range.endContainer)){
   // New rows or unescaped pipes would split the cell and hide the overflow.
   text=text.replace(/\n/g,' ').replace(/\\+\|?|\|/g,s=>s.endsWith('|')&&s.length%2?'\\'+s:s);
@@ -3434,18 +3688,162 @@ function pasteIntoNote(e,data,fallback){
   }
   text=duplicateTasks({md:text,raw:text,bom:'',front:'',eol:'\n'},used);
  }
+ if(clip?.block&&!cell&&!editingPanel(sel)){
+  if(sel.a===sel.b&&pasteList(sel,text))return;
+  const raw=docs[current].md,left=raw.slice(0,sel.a),right=raw.slice(sel.b);
+  const replacingItems=sel.b>sel.a&&listLine(sel.a)&&/^[ \t]*(?:[-+*]|\d+[.)])[ \t]+/.test(text);
+  if(!replacingItems){
+   if(left&&!left.endsWith('\n\n')&&!onTail())text=(left.endsWith('\n')?'\n':'\n\n')+text;
+   if(right&&!right.startsWith('\n\n')&&!text.endsWith('\n\n'))text+=right.startsWith('\n')||text.endsWith('\n')?'\n':'\n\n';
+  }
+ }
  editInput('insertFromPaste',text,sel);
 }
 document.addEventListener('paste',e=>pasteIntoNote(e,e.clipboardData));
-// The rendered DOM contains file metadata, controls and syntax highlighting.
-// A whole-note copy must use its Markdown body, never that UI text.
+// Keep Markdown as the canonical clipboard text. Rich destinations receive a
+// separate HTML rendering without the note header, UI controls or local paths
+// from the application's DOM. The opaque key identifies same-workspace copies.
+const copyRenderer=window.markdownit({html:false,linkify:true});
+copyRenderer.renderer.rules.text=rules.text;
+const clipType='application/x-fieldnotes-copy';
+let lastCopy=null;
+function clipboardPayload(d,text,block){
+ const key=crypto.randomUUID();
+ const clean=text.includes('<!--fn:')?text.split('\n').map(line=>{
+  const m=line.match(tasksRE);
+  return m&&taskMark.test(m[3])?line.slice(0,-m[3].length)+m[3].replace(taskMark,''):line;
+ }).join('\n'):text;
+ const html='<div data-fieldnotes-copy="'+key+'">'+copyRenderer.render(clean)+'</div>';
+ lastCopy={key,root,folder:d.folder,block,text};
+ return {key,html,text};
+}
+function sourceCopy(data){
+ if(!data||!lastCopy||lastCopy.root!==root)return null;
+ if(data.getData(clipType)===lastCopy.key||data.getData('text/html').includes('data-fieldnotes-copy="'+lastCopy.key+'"'))return lastCopy;
+ return null;
+}
+function copiedText(clip,folder){
+ if(clip.folder===folder)return clip.text;
+ const fragment={md:clip.text,folder:clip.folder};
+ return relocateLinks(fragment,fragment,folder,'');
+}
+// Walk from the text outwards. A selection can begin inside one mark and
+// end inside another, so each edge needs its own set of missing delimiters.
+function copyMarks(seg){
+ const frames=[],raw=docs[current].md,measured=new Map();
+ function measure(el){
+  if(measured.has(el))return measured.get(el);
+  const tag=el.localName;
+  if(!['strong','em','s','mark','code','a'].includes(tag)||el.closest('pre'))return null;
+  const first=segments.find(s=>el.contains(s.node)),last=segments.findLast(s=>el.contains(s.node));
+  function boundary(part,side,offset){
+   let child=part.node;
+   while(child.parentElement!==el)child=child.parentElement;
+   return child.nodeType===1?measure(child)?.[side]??offset:offset;
+  }
+  const start=boundary(first,'start',first.from),end=boundary(last,'end',last.to);
+  let open='',close='';
+  if(tag==='a'){
+   const suffix=raw.slice(end).match(/^\](?:\((?:\\.|[^()\\]|\([^()]*\))*\)|\[[^\]]*\])?/);
+   if(raw[start-1]==='['&&suffix){open='[';close=suffix[0]}
+   else if(raw[start-1]==='<'&&raw[end]==='>'){open='<';close='>'}
+   else return null;
+  }else{
+   const mark=tag==='strong'?'**':tag==='em'?'*':tag==='s'?'~~':tag==='mark'?'==':raw.slice(0,start).match(/`+$/)?.[0];
+   if(!mark)return null;
+   open=raw.slice(start-mark.length,start);close=raw.slice(end,end+mark.length);
+   if(open!==close||open!==mark&&open!==mark.replaceAll('*','_'))return null;
+  }
+  const frame={el,first,last,start:start-open.length,end:end+close.length,open,close};
+  measured.set(el,frame);return frame;
+ }
+ for(let el=seg.node.parentElement;el&&el!==seg.run;el=el.parentElement){
+  const frame=measure(el);if(frame)frames.push(frame);
+ }
+ return frames;
+}
+function copyRange(){
+ const sel=selected(),raw=docs[current].md,range=getSelection().rangeCount&&getSelection().getRangeAt(0);
+ if(!sel||!range||range.collapsed||!raw)return null;
+ if(range.startContainer===editor()&&range.startOffset===0&&range.endContainer===editor()&&range.endOffset===editor().childNodes.length)
+  return {a:0,b:raw.length,text:raw,block:true};
+ const visible=segments.filter(s=>!s.run.closest('.tail,[hidden]')&&range.intersectsNode(s.node)&&
+  (s.node!==range.startContainer||range.startOffset<s.node.length)&&(s.node!==range.endContainer||range.endOffset>0));
+ const first=visible[0],last=visible.at(-1);
+ let a=first?Math.max(sel.a,first.from):Infinity,b=last?Math.min(sel.b,last.to):-1;
+ let left=first?copyMarks(first):[],right=last?copyMarks(last):[],block=false;
+ // Expand fully selected structures only. Never include unselected rows,
+ // list items or neighboring paragraphs just to recover their punctuation.
+ const bounds=new Map();
+ for(const s of segments){
+  if(s.run.closest('[hidden]'))continue;
+  for(let el=s.run.parentElement;el&&el!==editor();el=el.parentElement){
+   if(!el.matches('[data-block-start],.codePanel'))continue;
+   if(!bounds.has(el))bounds.set(el,{first:s});
+   bounds.get(el).last=s;
+  }
+ }
+ for(const el of editor().querySelectorAll('[data-block-start],.codePanel')){
+  if(!range.intersectsNode(el))continue;
+  const parts=bounds.get(el);
+  if(parts&&(sel.a>parts.first.from||sel.b<parts.last.to))continue;
+  const start=Number(el.dataset.blockStart??el.dataset.start),end=Number(el.dataset.blockEnd??el.dataset.until);
+  if(!parts&&!el.matches('hr,.codePanel')&&!el.querySelector('.mediaRow'))continue;
+  if(start<=a){a=start;left=[]}
+  if(end>=b){b=end;right=[]}
+  block=true;
+ }
+ if(!Number.isFinite(a)||a>=b)return null;
+ // If an entire span was selected, its punctuation is part of a cut too.
+ for(const f of left){
+  if(a===f.start+f.open.length&&b>=f.last.to){a=f.start;left=left.slice(1)}
+  else break;
+ }
+ for(const f of right){
+  if(b===f.end-f.close.length&&a<=f.start+f.open.length){b=f.end;right=right.slice(1)}
+  else break;
+ }
+ const prefix=left.map(f=>f.open).reverse().join(''),suffix=right.map(f=>f.close).join('');
+ const close=left.filter(f=>!right.some(g=>g.el===f.el)).map(f=>f.close).join('');
+ const open=right.filter(f=>!left.some(g=>g.el===f.el)).map(f=>f.open).reverse().join('');
+ const middle=raw.slice(a,b);
+ const from=prefix?middle.length-middle.trimStart().length:0;
+ const to=suffix?middle.trimEnd().length:middle.length;
+ const text=from>=to?middle:middle.slice(0,from)+prefix+middle.slice(from,to)+suffix+middle.slice(to);
+ const inside=left.filter(f=>right.some(g=>g.el===f.el)).reverse();
+ const edges=fenceEdges(a,b);
+ return {a,b,text:edges.head+text+edges.tail,block:block||!!edges.head||!!edges.tail||text.includes('\n\n'),repair:close+open,inside};
+}
 function copyBody(e){
  const host=editor();
- if(e.target!==host||!e.clipboardData)return;
- const sel=selected(),raw=docs[current].md;
- if(!sel||sel.a!==0||sel.b!==raw.length||!raw)return;
- e.preventDefault();e.clipboardData.setData('text/plain',raw);
- if(e.type==='cut')replaceRange(sel,'');
+ if(!host||!e.clipboardData||e.defaultPrevented||!host.contains(e.target)||e.target.closest('input,textarea,select,button'))return;
+ const selection=selected(),panel=e.type==='cut'&&editingPanel(selection);
+ if(panel&&selection.a!==selection.b){
+  e.clipboardData.setData('text/plain',docs[current].md.slice(selection.a,selection.b));
+  e.preventDefault();
+  editCode(panel,selection,'deleteByCut','');
+  return;
+ }
+ const sel=copyRange();
+ if(!sel)return;
+ const payload=clipboardPayload(docs[current],sel.text,sel.block);
+ e.clipboardData.setData('text/plain',payload.text);
+ e.clipboardData.setData('text/html',payload.html);
+ e.clipboardData.setData('text/markdown',payload.text);
+ e.clipboardData.setData(clipType,payload.key);
+ e.preventDefault();
+ if(e.type==='cut'&&!cutList(selected(),sel))replaceRange({a:sel.a,b:sel.b},sel.repair||'');
+}
+async function copyNote(id){
+ const doc=docs[id];
+ if(!doc.md){notify('This note is empty.');return}
+ try{
+  const {text,html}=clipboardPayload(doc,doc.md,true);
+  if(window.ClipboardItem&&navigator.clipboard?.write){
+   await navigator.clipboard.write([new ClipboardItem({'text/plain':new Blob([text],{type:'text/plain'}),'text/html':new Blob([html],{type:'text/html'})})]);
+  }else await navigator.clipboard.writeText(text);
+  notify('Note copied');
+ }catch{notify('Clipboard access was blocked. Select the note and use Ctrl or Cmd + C.')}
 }
 document.addEventListener('copy',copyBody);
 document.addEventListener('cut',copyBody);
@@ -3610,6 +4008,10 @@ document.addEventListener('keydown',e=>{
    else editCode(panel,sel,e.shiftKey?'outdent':'indent');
    return;
   }
+  if(e.key==='Tab'&&sel&&!onTail()){
+   const item=listAt(sel.a);
+   if(item){e.preventDefault();indentList(sel,item,e.shiftKey);return}
+  }
  }
  if(e.key==='Escape'){getSelection().collapseToEnd();hideBar();return}
  if(!e.ctrlKey&&!e.metaKey)return;
@@ -3631,6 +4033,7 @@ function note(){
  ${agentButton()}${attachButton()}${commandButton()}<span class="read-badge" title="Type directly in the note. Select text to format it.">${ic('read')} Read</span>
  ${icon('options','more','Note options')}</div>
  ${banner(coverFor(d))}
+ <div class="pageHeading" contenteditable="false"><h1 id="pageTitle">${esc(d.file.slice(0,-3))}</h1>${noteHeader(d)}</div>
  <article id="rendered" role="textbox" aria-label="Note text" aria-multiline="true" contenteditable="true" spellcheck="true">${html}</article></section>`;
  mapText();noteDetails(heads);
 }
@@ -3824,13 +4227,14 @@ async function saveTask(data,original,board,links){
   const append='- [ ] '+taskStamp(t)+text;
   if(id==null||id<0){
    const title=daily?dayKey():'Task list';
-   const body='# '+title+'\n\n'+append;
-   if(!indexNote({md:body}).tasks.length)throw Error('Use a Markdown checkbox description.');
+   if(!indexNote({md:append}).tasks.length)throw Error('Use a Markdown checkbox description.');
    // Save an ID for each referenced task before writing the referencing file.
-   create=()=>addDoc(title,daily?'Daily':'',body,daily?-1:Math.max(projectFilter,-1),!daily);
+   create=()=>addDoc(title,daily?'Daily':'',append,daily?-1:Math.max(projectFilter,-1),!daily);
   }else{
    const doc=docs[id],lines=writes.get(doc)||doc.md.split('\n');
-   lines.push('',append);writes.set(doc,lines);
+   if(lines.length===1&&!lines[0])lines[0]=append;
+   else lines.push('',append);
+   writes.set(doc,lines);
    if(!indexNote({md:lines.join('\n')}).tasks.some(t=>t.line===lines.length-1))throw Error('Close open code blocks before appending this task.');
   }
  }
@@ -4101,7 +4505,7 @@ function search(q='',tagOnly=false){
    if(key&&!filterTag){
     // Scan once and build highlighted excerpts only for visible rows.
     const hasTaskDetails=d.md.includes('<!--fn:');
-    let pos=0,n=d.front.split('\n').length;
+    let pos=0,n=(d.front+d.titleLine).split('\n').length;
     pattern.lastIndex=0;
     let first;
     while((first=pattern.exec(d.md))){
@@ -4272,7 +4676,7 @@ function createPage(project=-1,folder=docs[current]?.folder==='Scratch'?'Notes':
    let dir=data.folder;
    if(data.sub.trim()){validateName(data.sub.trim());dir=join(dir,data.sub.trim())}
    const tags=tagNames(data.tags.split(','));
-   const text=withTags({},tags)+'# '+title+'\n\n';
+   const text=withTags({},tags);
    const id=await addDoc(title,dir,text,Number(data.project??-1));
    if(form.cover!==0){docs[id].cover=form.cover;queue(metadata)}
    $('fileFilter').value='';
@@ -4408,7 +4812,7 @@ function trashAction(i,restore){
    const copy=await copyVerified(handle,target,name,text?.raw);
    await unlinkVerified(sub,handle,copy);
    if(note){
-    const d={folder,file:name,title:name.slice(0,-3),dir:target,handle:copy,raw:text.raw,...parsed(text.raw),fresh:Date.now(),date:dateOf(Date.now()),
+    const d={folder,file:name,title:name.slice(0,-3),dir:target,handle:copy,raw:text.raw,...parsed(text.raw,name.slice(0,-3)),fresh:Date.now(),date:dateOf(Date.now()),
      pinned:r.pinned===true,project:Number.isInteger(r.project)&&projects[r.project]?r.project:-1,cover:r.cover};
     for(const p of projects)if(p.path===join(trashName,sub.name))p.path=path;
     docs.push(d);indexNote(d);revealFolder(folder);queue(metadata);
@@ -4439,6 +4843,7 @@ function manageNote(id){
   (id===current&&editor()?button('diagram',ic('diagram')+'Generate diagram'):'')+
   button('rename:'+id,ic('edit')+'Rename file')+
   button('move:'+id,ic('folder')+'Move to folder…')+
+  button('copyNote:'+id,ic('copy')+'Copy note')+
   button('duplicate:'+id,ic('copy')+'Duplicate')+
   (own>=0?button('project:'+own,ic('projects')+'Project details'):button('assign:'+id,ic('projects')+'Change linked project'))+
   (id===current&&editor()?button('cover',ic('image')+'Change banner'):'')+
@@ -4508,7 +4913,7 @@ function projectForm(i=-1){
   if(p)Object.assign(p,v);
   else{
    const title=v.name.trim().replace(/\.md$/i,'');
-   const id=await addDoc(title,'Projects','# '+title+'\n\n'+v.desc);
+   const id=await addDoc(title,'Projects',v.desc);
    i=registerProject(docs[id],{...v,name:title});
   }
   queue(metadata);statusFilter='All';render();projectDialog(i);
@@ -4585,6 +4990,7 @@ document.addEventListener('click',e=>{
  case 'trash':showTrash();break;
  case 'restoreFile':case 'purge':trashAction(n,action==='restoreFile');break;
  case 'rename':case 'move':case 'duplicate':fileForm(n,action);break;
+ case 'copyNote':copyNote(n);break;
  case 'new':createPage();break;
  case 'newIn':createPage(-1,groups()[n]);break;
  case 'cancelNew':render();break;
@@ -4598,7 +5004,7 @@ document.addEventListener('click',e=>{
  case 'landscape':setCover(n);break;
  case 'useImage':setCover($('workspaceImage').value);break;
  case 'tags':editTags();break;
- case 'cancelTags':editor().querySelector('.meta').outerHTML=noteHeader(d);break;
+ case 'cancelTags':document.querySelector('.pageHeading .meta').outerHTML=noteHeader(d);break;
  case 'promote':moveToNotes(n);break;
  case 'fileType':setFileType(arg);break;
  case 'options':manageNote(current);break;
