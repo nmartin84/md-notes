@@ -52,6 +52,14 @@ For example, capture “Deploy the orders pipeline” for the Platform team by 1
 
 Fieldnotes stores details and stable IDs in HTML comments beside standard Markdown checkboxes. Adding a link gives the target checkbox an ID in its source file if needed. Preserve these comments when editing externally. Ordinary tasks need no metadata. The browser checks each file for external changes before writing.
 
+### Task notes
+
+Click a task title or reminder in **Today** or **Tasks** to open it. The checkbox completes the task independently. Choose another task on the left, use the previous and next arrows, or follow a linked task. **Back to Today** returns to your filtered list. On smaller screens, select **Details** under the title to see the owner, priority, project, links and source file.
+
+Type directly in **Task notes**. This uses the Notes editor, including the selection toolbar, slash commands, `[[` links, attachments, callouts, code blocks, tables and Mermaid diagrams. The progress indicator counts checkboxes in these notes. Those checkboxes also appear as individual tasks across the workspace. Checking them all leaves the parent task open until you mark it complete.
+
+Opening a task creates no files. The first edit creates a Markdown file in `Task notes/` and gives the source checkbox a stable ID if needed. The `fieldnotes_task` YAML field in the new file matches that ID. This keeps notes attached when a task is renamed or its source file moves. Preserve both IDs when editing outside Fieldnotes. Task notes remain searchable and available in Notes even if you delete the source checkbox.
+
 ## Tags and banners
 
 Choose **Add tags** or **Edit tags** under the title. Separate names with commas and press **Enter** or **Save tags**. Clear the field and save to remove all tags. Click a tag to find files with that tag. Body hashtags stay ordinary text, so add any you want to keep as tags through the header.
@@ -172,6 +180,8 @@ Run `python tests/workspace.py` from the project root with Playwright and Chromi
 Run `python tests/agents.py` to exercise the loopback launcher, model selection, chat, diagram preview, edits, undo, cancellation and disk conflicts with temporary notes and simulated CLI responses. The test makes no model requests.
 
 Run `python tests/today.py` to check daily capture, deadlines, linking tasks across files, blocked states, Trash, restore conflicts and permanent deletion using temporary files.
+
+Run `python tests/task_notes.py` to check task details, Markdown editing, attachments, duplicate task names, dependencies, completion and moving a source file.
 
 Run `python tests/clipboard.py` to test copying rendered selections, pasting across folders, continued typing, undo, redo and reopening saved Markdown. It dispatches clipboard events in Chromium without reading or changing your system clipboard.
 

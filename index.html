@@ -1061,6 +1061,122 @@ img.unavailable{background:var(--pale);font-size:13px;color:var(--text);padding:
  .workMeta,.workLinks{margin-left:0}
  .criticalList h3{font-size:15px}
 }
+/* Task details reuse the full note editor and its inline toolbar. */
+.workRow{cursor:pointer}
+.workRow:hover{background:var(--pale)}
+.workRow .taskName{font:inherit;white-space:normal;min-width:0;text-align:left;overflow-wrap:anywhere}
+.workRow .check:has(:checked) .taskName{text-decoration:line-through;color:var(--text)}
+.taskLayout .hot{color:var(--hot)}
+.taskLayout .waitingFor{color:var(--amber)}
+.taskLayout .pickTask button,.taskLayout .detailLink,.taskTitle h1{overflow-wrap:anywhere;min-width:0}
+.taskTitle h1{user-select:none}
+#taskProgress{margin:0 auto 0 8px}
+.sheet #rendered .tail.blank:before{content:'Add task notes, type / for commands or [[ to link a note…'}
+@container(max-width:590px){#taskProgress span{display:none}}
+@container(max-width:370px){.sheetTools .saveState{display:none}.noteTop{flex-wrap:wrap}}
+#left .qHead{padding:20px 18px 16px;border-bottom:1px solid var(--line)}
+.qHead h2{font-size:23px;display:flex;gap:9px;align-items:center}
+.qHead svg{color:var(--blue);width:21px;height:21px}
+.qHead small{display:block;margin:5px 0 0}
+.qGroup{padding:15px 9px 5px}
+.qGroup:last-child{padding-bottom:12px}
+.qCaption{padding:0 9px 7px;font-size:12px;font-weight:600;color:var(--text)}
+.qCaption.hot{color:var(--hot)}
+.qCaption span{display:flex;align-items:center;gap:6px}
+.qCaption svg{width:14px;height:14px}
+.pickTask{display:flex;align-items:flex-start;padding:11px 10px;cursor:pointer;border-radius:9px;gap:10px;position:relative;margin-bottom:2px}
+.pickTask input{margin-top:2px;width:16px;height:16px}
+.pickTask.selected{background:var(--active)}
+.pickTask button,.detailLink{white-space:normal;text-align:left;display:block;flex:1;font-size:14px;font-weight:550;line-height:1.42;color:var(--ink)}
+.pickTask.selected button,.pickTask button:hover,.detailLink:hover{color:var(--blue);text-decoration:none}
+.pickTask:not(.selected):hover{background:var(--pale)}
+.pickTask small{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:400}
+.pickTask small svg{width:14px;height:14px}
+.pickTask small svg:last-child:not(:first-child){margin-left:auto}
+.checked .what,.checked h1{text-decoration:line-through;color:var(--text)}
+.taskLayout{--hot:#bc4427;--amber:#91500b;--warm:#fff1db;--teal:#e3f7ef;}
+[data-theme=dark] .taskLayout{--hot:#ffad92;--amber:#ffd38b;--warm:#493622;--teal:#12473f}
+#center .sheet{display:block;padding:0;--gutter:clamp(18px,4.2cqw,44px);overflow:clip}
+.actionRow{padding:12px var(--gutter);border-bottom:1px solid var(--line);height:54px;gap:6px}
+.actionRow .link{gap:7px}
+.actionRow .link svg{transform:rotate(180deg)}
+.pager,.sheetTools,.pill,.datum,.miniTitle,.sheetTools .saveState,.infoline,.sourceFile{display:flex;align-items:center;gap:7px}
+.pager .icon{padding:4px}
+.pager small{padding:0 4px}
+.pager .icon:first-of-type svg{transform:rotate(180deg)}
+.titleArea{padding:25px var(--gutter) 22px}
+.titleArea h1{font-size:clamp(24px,4cqw,34px);line-height:1.2;letter-spacing:-.036em}
+.taskTitle{display:flex;gap:13px;align-items:flex-start}
+.taskTitle input{width:22px;height:22px;margin-top:clamp(3px,0.85cqw,8px)}
+.infoline{margin-top:13px;color:var(--text);font-size:13px;flex-wrap:wrap;gap:9px 18px}
+.pill{display:inline-flex;padding:4px 9px;font-size:12.5px;border-radius:7px;font-weight:600;gap:5px;background:var(--active);color:var(--blue)}
+.pill.wait{color:var(--amber);background:var(--warm)}
+.pill.finished{background:var(--teal);color:var(--green)}
+.pill svg,.datum svg,.sheetTools .saveState svg,.sourceFile svg{width:15px;height:15px}
+#smallInfo,.smallInfo{display:none}
+.noteTop{margin:0 var(--gutter);padding:17px 0 4px;border-top:1px solid var(--line);gap:6px}
+.miniTitle{font-size:17px;letter-spacing:-.3px;font-weight:650;gap:9px}
+.miniTitle svg{color:var(--blue);height:19px;width:19px}
+.sheetTools{gap:10px}
+.separator{height:17px;width:1px;background:var(--line)}
+.sheetTools .icon{padding:5px;gap:6px;font-weight:500}
+.sheetTools .icon svg{width:17px;height:17px}
+.insert{background:var(--active);color:var(--blue);padding:5px 10px;gap:7px;line-height:1.45;border-radius:6px}
+.insert b{font-size:15px;line-height:1}
+.sheetTools .insert:hover{text-decoration:none;background:var(--soft)}
+.sheet article#rendered{outline:none;padding:0 var(--gutter) 32px;margin:0;max-width:none;min-height:390px;caret-color:var(--blue);cursor:text}
+.sheet #rendered p{margin:11px 0}
+.sheet #rendered .callout{margin:18px 0;padding:13px 17px}
+.sheet #rendered .callout p{margin:3px 0 0}
+.sheet #rendered h2{font-size:19px;letter-spacing:-.5px;margin:23px 0 9px}
+.track{display:flex;align-items:center;gap:9px}
+.track span{width:64px;background:var(--soft);height:5px;overflow:hidden;border-radius:4px}
+.track i{height:100%;display:block;border-radius:4px;background:var(--green)}
+.propTitle{margin-bottom:19px}
+.propTitle .link svg{width:15px;height:15px}
+.detailsList{display:grid;gap:16px}
+.detailsList .row{gap:10px;font-size:13px}
+.detailsList .datum{color:var(--text)}
+.detailsList b{font-weight:550;text-align:right;overflow-wrap:anywhere}
+.taskLayout #right .block{padding:20px}
+.taskLayout #right .block h3{font-size:16.5px}
+.detailLink{font-size:13.5px;width:100%;padding:0;margin:14px 0 0}
+.detailLink+.detailLink{padding-top:14px;border-top:1px solid var(--line);border-radius:0}
+.detailLink small{font-weight:500;font-size:12px;display:flex;gap:5px;align-items:center;margin-bottom:5px}
+.detailLink small svg{width:14px;height:14px}
+.detailLink .row{align-items:flex-start;gap:6px}
+.detailLink .row svg{width:15px;height:15px;margin-top:3px;color:var(--text)}
+.sourceFile{width:100%;font-weight:500;white-space:normal;text-align:left;overflow-wrap:anywhere;justify-content:flex-start;font-size:13px}
+.sourceFile svg:last-child{margin-left:auto}
+@media(min-width:1081px) and (max-width:1220px){.taskLayout #right .block{padding:16px}
+.detailsList .row{font-size:12.5px}}
+@media(max-width:1080px){
+#smallInfo{display:flex;gap:5px}
+.smallInfo{display:block;padding-top:17px}
+.smallInfo .detailsList{gap:10px}
+.smallInfo .detailLink{padding-top:6px;margin:7px 0 0}
+.smallInfo .sourceFile{margin-top:12px}
+}
+@container(max-width:590px){.sheetTools .icon span,.insert span,.infoline .byline,.sheetTools .separator{display:none}
+.taskTitle input{width:19px;height:19px;margin-top:5px}
+.sheetTools{gap:6px}
+.infoline{gap:10px}
+.miniTitle{font-size:16px}
+.titleArea{padding-top:20px;padding-bottom:18px}
+.taskTitle{gap:10px}
+.sheetTools .insert{padding:6px 10px}
+.datum{font-size:12px}
+.actionRow{height:48px}
+.noteTop{padding-top:13px}}
+@container(max-width:380px){.pill{font-size:11.5px}
+.infoline{gap:8px}
+.infoline .datum{gap:4px}
+.sheet #rendered .callout{padding:12px}
+.pager .icon{padding:3px}
+.pager{gap:4px}
+#taskProgress{margin-left:0}
+.miniTitle{font-size:16px}}
+.pickTask button small{color:var(--text)}
 </style>
 </head>
 <body class="setup">
@@ -1384,7 +1500,7 @@ function switchTheme(){
 }
 function sides(){
  const l=!$('layout').classList.contains('noLeft'),r=!$('layout').classList.contains('noRight');
- $('toggles').innerHTML=themeButton()+icon('toggle:left','left','Toggle file browser',l)+icon('toggle:right','right','Toggle details',r);
+ $('toggles').innerHTML=themeButton()+icon('toggle:left','left',view==='detail'?'Toggle task list':'Toggle file browser',l)+icon('toggle:right','right','Toggle details',r);
 }
 function resetSides(){
  $('layout').classList.toggle('noLeft',innerWidth<=860);
@@ -1413,6 +1529,7 @@ function sidebar(){
  fileList();
 }
 function fileList(){
+ if(!$('fileFilter'))return;
  const query=$('fileFilter').value.toLowerCase().trim();
  const ids=docs.map((d,id)=>id).sort((i,j)=>{
   const a=docs[i],b=docs[j];
@@ -1550,9 +1667,6 @@ rules.text=(ts,i)=>esc(ts[i].content).replace(/==([^=\n]+)==/g,'<mark>$1</mark>'
 rules.table_open=(tokens,i,options,env,renderer)=>'<div class="tablebox"><table'+renderer.renderAttrs(tokens[i])+'>';
 rules.table_close=()=>'</table></div>';
 const inline=(s,id)=>md.renderInline(s,{doc:docs[id]});
-function checkbox(id,line,text,done){
- return '<label class="check" id="task-'+id+'-'+line+'"><input type="checkbox" data-line="'+line+'" data-id="'+id+'" '+(done?'checked':'')+'><span>'+inline(text,id)+'</span></label>';
-}
 // Build the index from list tokens so literal checkboxes in code never become tasks.
 function indexNote(d,tokens){
  if(!tokens&&d.index?.source===d.md)return d.index;
@@ -1703,8 +1817,8 @@ function codePanel(html,info,attrs='',editable=false,empty=false){
 // Render text with offsets into the original file. The temporary caret marker keeps
 // an empty heading, list item or trailing space addressable without writing it.
 const marker='\u200b';
-function markdown(id,scrap=false,caret=-1){
- const d=docs[id],env={doc:d},heads=[];
+function markdown(id,scrap=false,caret=-1,d=docs[id]){
+ const env={doc:d},heads=[];
  const ghost=!scrap&&caret>=0&&(!d.md[caret]||d.md[caret]==='\n')&&
   (!caret||/\s/.test(d.md[caret-1]));
  const source=ghost?d.md.slice(0,caret)+marker+d.md.slice(caret):d.md;
@@ -1909,7 +2023,7 @@ function tagNames(values){
 }
 function headerData(text){
  const match=text.startsWith('---')&&text.match(/^---[ \t]*\n([\s\S]*?)^(?:---|\.\.\.)[ \t]*(?:\n|$)/m);
- const base={front:'',md:text,tags:[],headerError:false};
+ const base={front:'',md:text,tags:[],headerError:false,taskId:null};
  if(!match)return base;
  const yaml=match[1];
  if(yaml.trim()&&!/^[^\s#-][^\n]*?:([ \t]|\n|$)/m.test(yaml))return base;
@@ -1917,6 +2031,7 @@ function headerData(text){
  try{
   const obj=jsyaml.load(yaml,{schema:jsyaml.FAILSAFE_SCHEMA})||{};
   if(typeof obj!=='object'||Array.isArray(obj))throw Error();
+  if(typeof obj.fieldnotes_task==='string'&&/^[0-9a-f]{16}$/.test(obj.fieldnotes_task))result.taskId=obj.fieldnotes_task;
   const values=obj.tags??[];
   const list=Array.isArray(values)?values:typeof values==='string'?values.split(','):null;
   if(!list||list.some(t=>typeof t!=='string'||/[\r\n,]/.test(t)))throw Error();
@@ -2050,6 +2165,7 @@ function report(){
 }
 const status=()=>'<span class="saveState" aria-live="polite"></span>';
 async function writeChecked(r,text){
+ if(!r.dir&&r.taskId&&r.raw===null)r.dir=await directory(r.folder);
  const file=await existing(r.dir,r.file);
  if(r.raw===null){
   if(file)throw Error('A file with this name already exists. Choose a different name.');
@@ -2274,8 +2390,11 @@ function noteDetails(heads){
 let segments=[],affinity=null,undo=[],redo=[],composing=null,inlineDoc=null;
 const bar=$('formatBar');
 const editor=()=>$('rendered');
+// In task details current still identifies the source checkbox. Only the
+// editing surface targets the linked Markdown document.
+const editorDoc=()=>view==='detail'?taskPage.note:docs[current];
 function mapText(){
- const host=editor(),raw=docs[current].md;
+ const host=editor(),raw=editorDoc().md;
  segments=[];affinity=null;composing=null;
  host.querySelectorAll('canvas,img,.missing').forEach(el=>el.contentEditable='false');
  for(const run of host.querySelectorAll('[data-offset]')){
@@ -2326,7 +2445,7 @@ function selected(){
  const sel=getSelection(),host=editor();
  if(!host||!sel.rangeCount||!host.contains(sel.anchorNode)||!host.contains(sel.focusNode))return null;
  const r=sel.getRangeAt(0);
- if(r.startContainer===host&&r.startOffset===0&&r.endContainer===host&&r.endOffset===host.childNodes.length)return {a:0,b:docs[current].md.length};
+ if(r.startContainer===host&&r.startOffset===0&&r.endContainer===host&&r.endOffset===host.childNodes.length)return {a:0,b:editorDoc().md.length};
  if(affinity&&affinity.node===r.startContainer&&affinity.offset===r.startOffset&&r.collapsed)return {a:affinity.at,b:affinity.at};
  const a=sourcePoint(r.startContainer,r.startOffset,1);
  const b=r.collapsed?a:sourcePoint(r.endContainer,r.endOffset,-1);
@@ -2335,7 +2454,7 @@ function selected(){
 function domPoint(pos,bias){
  let best=null,distance=Infinity;
  for(const seg of segments){
-  if(best&&seg.run.closest('.tail')&&!docs[current].md.endsWith('\n\n'))continue;
+  if(best&&seg.run.closest('.tail')&&!editorDoc().md.endsWith('\n\n'))continue;
   const diff=Math.max(seg.from-pos,pos-seg.to,0);
   if(diff<distance||(diff===distance&&bias>0&&seg.from===pos)){
    best=seg;distance=diff;
@@ -2349,7 +2468,7 @@ function domPoint(pos,bias){
 function restore(a,b=a,below=false){
  // The end of a file ending in a fence is outside its code. Mapping it
  // to the closest visible character would put typing on the closing line.
- if(!below&&a===b&&a===docs[current].md.length){
+ if(!below&&a===b&&a===editorDoc().md.length){
   const panel=editor().querySelector('.codePanel[data-closed="1"][data-until="'+a+'"]');
   if(panel)below=true;
  }
@@ -2367,11 +2486,14 @@ function restore(a,b=a,below=false){
 }
 function repaint(a,b=a,below=false){
  const host=editor();
- const {html,heads}=markdown(current,false,!below&&a===b?a:-1);
+ const d=editorDoc();
+ const {html,heads}=markdown(docs.indexOf(d),false,!below&&a===b?a:-1,d);
  host.innerHTML=html;
 
  mapText();restore(a,b,below);paint();loadImages();
- noteDetails(heads);highlight();report();
+ if(view==='detail')taskProgress();
+ else{noteDetails(heads);highlight()}
+ report();
  const r=getSelection().rangeCount&&getSelection().getRangeAt(0).getBoundingClientRect();
  if(a===b&&r?.height){
   const top=document.querySelector('header').offsetHeight+12;
@@ -2380,7 +2502,10 @@ function repaint(a,b=a,below=false){
  }
 }
 function updateText(text,a,b=a,below=false){
- const d=docs[current];
+ const d=editorDoc();
+ if(view==='detail'&&d.draft){
+  if(!text||!startTaskNote(d))return;
+ }
  d.md=text;queue(d,500);repaint(a,b,below);
  const date=document.querySelector('.pageHeading .date');
  if(date&&date.textContent!==d.date)date.innerHTML=ic('calendar')+esc(d.date);
@@ -2389,7 +2514,7 @@ const onTail=()=>!!getSelection().anchorNode?.parentElement?.closest('.tail')&&!
 function rememberEdit(sel,typing=false){
  const last=undo.at(-1);
  if(!typing||!last?.typing||last.next!==sel.a||Date.now()-last.time>750){
-  undo.push({text:docs[current].md,...sel,typing,below:sel.a===sel.b&&onTail()});
+  undo.push({text:editorDoc().md,...sel,typing,below:sel.a===sel.b&&onTail()});
   if(undo.length>100)undo.shift();
  }
  undo.at(-1).time=Date.now();redo=[];
@@ -2398,11 +2523,11 @@ function historyStep(back){
  const from=back?undo:redo,to=back?redo:undo;
  if(!from.length)return;
  const item=from.pop(),sel=selected()||{a:0,b:0};
- to.push({text:docs[current].md,...sel,below:sel.a===sel.b&&onTail()});
+ to.push({text:editorDoc().md,...sel,below:sel.a===sel.b&&onTail()});
  updateText(item.text,item.a,item.b,item.below);
 }
 function replaceRange(sel,text,typing=false){
- const {a,b}=sel,raw=docs[current].md;
+ const {a,b}=sel,raw=editorDoc().md;
  if(a!==b){
   const {close,open}=fenceEdges(a,b);
   if(close)text=close+'\n\n'+text;
@@ -2415,7 +2540,7 @@ function replaceRange(sel,text,typing=false){
 }
 // Read the actual list marker, separate from the marker for the *next*
 // item. In particular "3. " and an unchecked box are not the current prefix.
-function listLine(start,raw=docs[current].md){
+function listLine(start,raw=editorDoc().md){
  const el=editor()?.querySelector('li[data-block-start="'+start+'"]');
  if(!el)return null;
  const newline=raw.indexOf('\n',start),end=newline<0?raw.length:newline;
@@ -2430,13 +2555,13 @@ function listLine(start,raw=docs[current].md){
  return {el,start,end,body,quote,indent,bullet,gap,box,hidden,number,prefix};
 }
 function listAt(pos){
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  return listLine(pos?raw.lastIndexOf('\n',pos-1)+1:0,raw);
 }
 // Only adjust an existing, sequential ordered run. Leave hand-numbered
 // lists and unrelated Markdown (including nested code) alone.
 function shiftNumbers(item,delta,include=false){
- let raw=docs[current].md,number=item.number,changes=[];
+ let raw=editorDoc().md,number=item.number,changes=[];
  if(!Number.isFinite(number))return raw;
  if(include)number--;
  for(let el=include?item.el:item.el.nextElementSibling;el?.matches('li');el=el.nextElementSibling){
@@ -2448,7 +2573,7 @@ function shiftNumbers(item,delta,include=false){
  return raw;
 }
 function indentList(sel,item,out){
- const raw=docs[current].md,prev=item.el.previousElementSibling;
+ const raw=editorDoc().md,prev=item.el.previousElementSibling;
  if(!out&&!prev)return;
  const parent=item.el.parentElement.closest('li');
  const base=out?parent:prev;
@@ -2482,7 +2607,7 @@ function leaveList(item,sel){
  updateText(before+after,before.length);
 }
 function listInput(item,sel,type){
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  let {a,b}=sel;
  if(a<item.body||b>item.end)return false;
  if(a===b){
@@ -2566,7 +2691,7 @@ function fenceRange(panel){
 // A selection can start in one code block and finish in another. Balance
 // both the clipboard fragment and the portion left in the document.
 function fenceEdges(a,b){
- const raw=docs[current].md,edges={head:'',tail:'',close:'',open:''};
+ const raw=editorDoc().md,edges={head:'',tail:'',close:'',open:''};
  for(const panel of editor().querySelectorAll('.codePanel[data-closed="1"]')){
   const {start,until,first,last}=fenceRange(panel);
   const head=raw.slice(start,first),tail=(last===first&&raw[last]!=='\n'?'\n':'')+raw.slice(last,until);
@@ -2592,7 +2717,7 @@ function editingPanel(sel){
 }
 function languageChange(select){
  const {start,pad,fence,first}=fenceRange(select.closest('.codePanel'));
- const raw=docs[current].md,at=start+pad+fence.length;
+ const raw=editorDoc().md,at=start+pad+fence.length;
  const old=raw.slice(at,first).match(/^[ \t]*\S*/)[0];
  const value=select.value;
  rememberEdit({a:first,b:first});
@@ -2611,7 +2736,7 @@ async function copyCode(panel){
  }
 }
 function exitCode(panel){
- const {first,until,closed,fence,pad}=fenceRange(panel),raw=docs[current].md;
+ const {first,until,closed,fence,pad}=fenceRange(panel),raw=editorDoc().md;
  const closing=closed?'':(raw[until-1]==='\n'?'':'\n')+' '.repeat(pad)+fence;
  const rest=raw.slice(until);
  const gap='\n'.repeat(Math.max(0,(rest.trim()?4:2)-rest.match(/^\n*/)[0].length));
@@ -2620,7 +2745,7 @@ function exitCode(panel){
  updateText(next,until+closing.length+2);
 }
 function editCode(panel,sel,type,value){
- const raw=docs[current].md,{first,last,start,until,fence,closed,pad}=fenceRange(panel);
+ const raw=editorDoc().md,{first,last,start,until,fence,closed,pad}=fenceRange(panel);
  let {a,b}=sel;
  let cursor;
  const prefix=raw.slice(raw.lastIndexOf('\n',a-1)+1,a);
@@ -2688,7 +2813,7 @@ function pasteEndsBlock(source){
 }
 function editInput(type,value,sel=selected()){
  if(!sel)return;
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  let {a,b}=sel;
  if(a===b&&a===raw.length&&onTail()&&raw&&!raw.endsWith('\n\n')&&type.startsWith('insert')){
   value=(raw.endsWith('\n')?'\n':'\n\n')+(value||'');
@@ -2848,7 +2973,7 @@ function markOption(index,scroll=true){
 function noteMatches(state){
  const query=slashQuery.value.trim().toLowerCase().replace(/\]{1,2}$/,'');
  const terms=query.split(/\s+/);
- const files=docs.filter(d=>state.scratch||d!==docs[current]).map(d=>{
+ const files=docs.filter(d=>state.scratch||d!==editorDoc()).map(d=>{
   const title=d.title.toLowerCase(),path=pathOf(d).toLowerCase();
   return {d,path,rank:title===query?4:title.startsWith(query)?3:title.includes(query)?2:1};
  }).filter(item=>terms.every(term=>item.path.includes(term)))
@@ -2860,7 +2985,7 @@ function noteMatches(state){
   '<div class="none" role="status">No matching notes. Press Enter to keep the brackets as text.</div>';
 }
 function openNotePicker(host,both){
- const scratch=host===$('draft'),raw=scratch?host.value:docs[current].md;
+ const scratch=host===$('draft'),raw=scratch?host.value:editorDoc().md;
  const range=scratch?{a:host.selectionStart,b:host.selectionEnd}:selected();
  if(!range||range.a!==range.b||(!both&&raw[range.a-1]!=='['))return false;
  const at=range.a-(both?0:1);
@@ -2934,7 +3059,7 @@ function closeCommands(restoreFocus=false){
  }
 }
 function openCommands(host,explicit=false,notes=false){
- const scratch=host===$('draft'),raw=scratch?host.value:docs[current].md;
+ const scratch=host===$('draft'),raw=scratch?host.value:editorDoc().md;
  const sel=scratch?{a:host.selectionStart,b:host.selectionEnd}:selected();
  const {a,b}=sel||{a:raw.length,b:raw.length};
  const parent=!scratch&&sel?getSelection().anchorNode?.parentElement:null;
@@ -2963,7 +3088,7 @@ function inScratchCode(raw,at){
 
 function insertCommand(s,before,editable='',after='',block=false){
  const {a,b,raw,host,scratch}=s;
- if(!host.isConnected||(scratch?host.value:docs[current].md)!==raw)return;
+ if(!host.isConnected||(scratch?host.value:editorDoc().md)!==raw)return;
  const left=raw.slice(0,a),right=raw.slice(b);
  const separate=block||s.tail;
  const prefix=separate&&left&&!left.endsWith('\n\n')?(left.endsWith('\n')?'\n':'\n\n'):'';
@@ -3028,14 +3153,14 @@ async function downloadAttachment(path){
 }
 function removeMedia(control){
  const run=control.closest('[data-offset]'),a=+run.dataset.offset,b=+run.dataset.end;
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  const end=raw.startsWith('\n\n',b)?b+2:b;
  rememberEdit({a,b:a});updateText(raw.slice(0,a)+raw.slice(end),a);
  notify('Removed from the note. The original file is unchanged.');
 }
 function attachmentState(dropTarget){
  const host=editor()||$('draft'),scratch=host===$('draft');
- const raw=scratch?host.value:docs[current].md;
+ const raw=scratch?host.value:editorDoc().md;
  const caret=scratch?host.selectionEnd:selected()?.b;
  let at=caret??raw.length;
  if(!scratch){
@@ -3051,7 +3176,7 @@ function attachmentState(dropTarget){
 }
 function insertMedia(state,paths,label=''){
  if(state.cover){setCover(paths[0]);return}
- const source=state.scratch?'Scratch':docs[current].folder;
+ const source=state.scratch?'Scratch':editorDoc().folder;
  const links=paths.map(path=>{
   const online=onlineImage(path),picture=online||imageFile(path);
   const name=online?'Image':path.split('/').pop();
@@ -3205,10 +3330,12 @@ async function writeProposal(d,base,next){
   if(!$('draft'))throw Error('The draft is no longer open.');
   draft=next;$('draft').value=next;return;
  }
- if(docs[current]!==d||!editor())throw Error('Reopen the original note before applying edits.');
+ if(editorDoc()!==d||!editor())throw Error('Reopen the original note before applying edits.');
  const data=parsed(next,d.title);
+ if(d.taskId&&d.taskId!==data.taskId)throw Error('Keep the fieldnotes_task ID in the YAML header.');
  if(data.headerError&&!d.headerError)throw Error('The proposed YAML header is invalid. Ask the agent to correct it.');
  if(d.front&&!data.front)throw Error('The proposal removes the file header. Ask the agent to keep the YAML header.');
+ if(d.draft&&!startTaskNote(d))throw Error('Reopen the task before adding notes.');
  await flush(d);
  if(d.error||changed.has(d)||chatSource(d)!==base)throw Error('Resolve pending edits before applying changes.');
  // This verifies the handle and exact disk bytes under the same write lock as normal saves.
@@ -3218,7 +3345,7 @@ async function writeProposal(d,base,next){
 }
 function agentChat(diagram=false,selection=''){
  if(!agentToken){chatSetup();return}
- const scratch=!!$('draft'),d=scratch?scratchSession:docs[current];
+ const scratch=!!$('draft'),d=scratch?scratchSession:editorDoc();
  const filename=scratch?'Scratch draft':d.file;
  const perNote=sessions.get(d)||new Map();
  sessions.set(d,perNote);
@@ -3413,8 +3540,8 @@ function diagramDialog(state){
 
 function linkCommand(s,key){
  const note=key==='notelink';
- const source=s.scratch?'Scratch':docs[current].folder;
- const files=docs.filter(d=>s.scratch||d!==docs[current]).map(pathOf);
+ const source=s.scratch?'Scratch':editorDoc().folder;
+ const files=docs.filter(d=>s.scratch||d!==editorDoc()).map(pathOf);
  const choose='<label>Markdown file<select name="path" required>'+files.map(p=>'<option>'+esc(p)+'</option>').join('')+'</select></label>';
  if(note&&!files.length){
   show('No other notes','<p>Create another Markdown note to link to it.</p>');return;
@@ -3441,7 +3568,7 @@ function chooseCommand(index){
  closeCommands();
  if(!item){insertCommand(state,literal);return}
  if(state.notes){
-  const url=relativeURL(state.scratch?'Scratch':docs[current].folder,pathOf(item));
+  const url=relativeURL(state.scratch?'Scratch':editorDoc().folder,pathOf(item));
   insertCommand(state,'['+linkLabel(item.title)+']('+url+')');
   return;
  }
@@ -3652,14 +3779,14 @@ function pasteIntoNote(e,data,fallback){
  let sel=selected();
  if(!sel||!Number.isFinite(sel.a)||!Number.isFinite(sel.b)){
   // The browser can lose the range when focus returns from a context menu.
-  const raw=docs[current].md;
+  const raw=editorDoc().md;
   sel={a:raw.length,b:raw.length};
   if(raw&&!raw.endsWith('\n\n'))text=(raw.endsWith('\n')?'\n':'\n\n')+text;
  }
  const range=getSelection().rangeCount?getSelection().getRangeAt(0):null;
  const cell=range?.startContainer.parentElement?.closest('td,th');
  if(clip&&!editingPanel(sel)){
-  const doc=docs[current],raw=doc.md;
+  const doc=editorDoc(),raw=doc.md;
   text=copiedText(clip,doc.folder);
   const target=range&&!range.collapsed?copyRange():null;
   if(target&&(clip.block||!target.block)&&!target.repair)sel={a:target.a,b:target.b};
@@ -3683,14 +3810,14 @@ function pasteIntoNote(e,data,fallback){
   // both the original and the copy would be ambiguous in the task editor.
   const used=new Set();
   for(const d of docs){
-   const remaining=d===docs[current]&&sel.a!==sel.b?{md:d.md.slice(0,sel.a)+'\n'+d.md.slice(sel.b)}:d;
+   const remaining=d===editorDoc()&&sel.a!==sel.b?{md:d.md.slice(0,sel.a)+'\n'+d.md.slice(sel.b)}:d;
    for(const task of indexNote(remaining).tasks)if(task.uid)used.add(task.uid);
   }
   text=duplicateTasks({md:text,raw:text,bom:'',front:'',eol:'\n'},used);
  }
  if(clip?.block&&!cell&&!editingPanel(sel)){
   if(sel.a===sel.b&&pasteList(sel,text))return;
-  const raw=docs[current].md,left=raw.slice(0,sel.a),right=raw.slice(sel.b);
+  const raw=editorDoc().md,left=raw.slice(0,sel.a),right=raw.slice(sel.b);
   const replacingItems=sel.b>sel.a&&listLine(sel.a)&&/^[ \t]*(?:[-+*]|\d+[.)])[ \t]+/.test(text);
   if(!replacingItems){
    if(left&&!left.endsWith('\n\n')&&!onTail())text=(left.endsWith('\n')?'\n':'\n\n')+text;
@@ -3730,7 +3857,7 @@ function copiedText(clip,folder){
 // Walk from the text outwards. A selection can begin inside one mark and
 // end inside another, so each edge needs its own set of missing delimiters.
 function copyMarks(seg){
- const frames=[],raw=docs[current].md,measured=new Map();
+ const frames=[],raw=editorDoc().md,measured=new Map();
  function measure(el){
   if(measured.has(el))return measured.get(el);
   const tag=el.localName;
@@ -3763,7 +3890,7 @@ function copyMarks(seg){
  return frames;
 }
 function copyRange(){
- const sel=selected(),raw=docs[current].md,range=getSelection().rangeCount&&getSelection().getRangeAt(0);
+ const sel=selected(),raw=editorDoc().md,range=getSelection().rangeCount&&getSelection().getRangeAt(0);
  if(!sel||!range||range.collapsed||!raw)return null;
  if(range.startContainer===editor()&&range.startOffset===0&&range.endContainer===editor()&&range.endOffset===editor().childNodes.length)
   return {a:0,b:raw.length,text:raw,block:true};
@@ -3819,14 +3946,14 @@ function copyBody(e){
  if(!host||!e.clipboardData||e.defaultPrevented||!host.contains(e.target)||e.target.closest('input,textarea,select,button'))return;
  const selection=selected(),panel=e.type==='cut'&&editingPanel(selection);
  if(panel&&selection.a!==selection.b){
-  e.clipboardData.setData('text/plain',docs[current].md.slice(selection.a,selection.b));
+  e.clipboardData.setData('text/plain',editorDoc().md.slice(selection.a,selection.b));
   e.preventDefault();
   editCode(panel,selection,'deleteByCut','');
   return;
  }
  const sel=copyRange();
  if(!sel)return;
- const payload=clipboardPayload(docs[current],sel.text,sel.block);
+ const payload=clipboardPayload(editorDoc(),sel.text,sel.block);
  e.clipboardData.setData('text/plain',payload.text);
  e.clipboardData.setData('text/html',payload.html);
  e.clipboardData.setData('text/markdown',payload.text);
@@ -3879,7 +4006,7 @@ function enclosing(key,sel){
  const parts=segments.filter(s=>wrap.contains(s.node));
  const a=parts[0].from,b=parts.at(-1).to;
  if(sel.a<a||sel.b>b)return null;
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  if(key==='link'){
   const suffix=raw.slice(b).match(/^\]\((?:[^()]|\([^()]*\))*\)/);
   return suffix&&raw[a-1]==='['?{a,b,open:'[',close:suffix[0]}:null;
@@ -3907,7 +4034,7 @@ function positionBar(){
  bar.style.top=Math.max(top,Math.min(innerHeight-height-8,above?line.top-height-10:line.bottom+10))+'px';
  bar.style.setProperty('--tip',Math.max(12,Math.min(width-22,x-left-5))+'px');
  bar.classList.toggle('below',!above);
- const raw=docs[current].md;
+ const raw=editorDoc().md;
  const prefix=raw.slice(raw.lastIndexOf('\n',sel.a-1)+1,sel.a);
  const structured=editor().querySelectorAll('table,.callout,pre,.cover');
  const protectBlock=[...structured].some(el=>range.intersectsNode(el));
@@ -3934,7 +4061,7 @@ bar.addEventListener('click',e=>{
  if(btn)applyStyle(btn.dataset.style);
 });
 function applyStyle(key){
- const sel=selected(),raw=docs[current]?.md;
+ const sel=selected(),raw=editorDoc()?.md;
  if(!sel||sel.a===sel.b||!raw||!styles.some(s=>s[0]===key))return;
  if(key==='diagram'){agentChat(true,raw.slice(sel.a,sel.b));return}
  let {a,b}=sel;
@@ -4086,19 +4213,32 @@ function readTask(line,m){
  const due=data.get('due')||'';
  return {line,text:m[3].slice(mark?.[0].length||0),done:m[2]!==' ',uid:mark?.[1],flag:data.get('flag')||'',
   due:/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(due)&&Number.isFinite(Date.parse(due))?due:'',
-  owner:data.get('for')||'',wait:links('after'),related:links('related')};
+  high:data.get('priority')==='high',owner:data.get('for')||'',wait:links('after'),related:links('related')};
 }
 function taskStamp(t){
  if(!t.uid)return '';
  let meta='<!--fn:'+t.uid;
  if(t.flag)meta+=' flag='+t.flag;
+ if(t.high)meta+=' priority=high';
  if(t.due)meta+=' due='+t.due;
  if(t.owner)meta+=' for='+encodeURIComponent(t.owner).replaceAll('-','%2D');
  if(t.wait.length)meta+=' after='+t.wait.join(',');
  if(t.related.length)meta+=' related='+t.related.join(',');
  return meta+'--> ';
 }
+function updatedTaskLine(line,t){
+ const m=line?.match(tasksRE);
+ if(!m)throw Error('This task changed. Reopen the task and try again.');
+ const prefix=line.slice(0,line.length-m[3].length);
+ return prefix+(/\s$/.test(prefix)?'':' ')+taskStamp(t)+t.text;
+}
 function duplicateTasks(d,used){
+ // Duplicating a notes file must not create a second owner of the task ID.
+ if(d.taskId&&!used){
+  const front=d.front.replace(/^fieldnotes_task:.*\n/m,'').replace(/^---\n---\n?$/,'');
+  if(headerData(front).taskId)throw Error('Remove the fieldnotes_task field before duplicating this file.');
+  d={...d,front};d.raw=fullText(d);
+ }
  const keys=new Map(indexNote(d).tasks.filter(t=>t.uid&&(!used||used.has(t.uid))).map(t=>[t.uid,taskUid()]));
  if(!keys.size)return d.raw;
  const lines=d.md.split('\n');
@@ -4121,6 +4261,7 @@ function dueLabel(t){
  return (isLate(t)?'Overdue · ':'')+date+(t.due.length>10?' · '+t.due.slice(11):'');
 }
 const taskAction=t=>'plan:'+t.id+':'+t.line;
+const taskOpen=t=>'taskDetail:'+t.id+':'+t.line;
 function updateAttention(){
  const tab=$('tabs').querySelector('[data-act="tab:today"]');
  if(!tab)return;
@@ -4144,11 +4285,13 @@ function checkDeadlines(){
  if(view==='today'){
   const board=taskBoard();dayLists(board);daySummary(board);loadImages();
  }else if(view==='tasks'){taskView();loadImages()}
+ else if(view==='detail')refreshTaskPanels();
 }
 setInterval(checkDeadlines,15000);
 document.addEventListener('visibilitychange',checkDeadlines);
 function taskBoard(){
- const rows=tasks(),byKey=new Map(),duplicates=new Set();
+ const rows=tasks(),byKey=new Map(),duplicates=new Set(),notes=new Map();
+ for(const d of docs)if(d.taskId)notes.set(d.taskId,notes.has(d.taskId)?null:d);
  for(const t of rows)if(t.uid){
   if(byKey.has(t.uid))duplicates.add(t.uid);
   byKey.set(t.uid,t);
@@ -4162,10 +4305,12 @@ function taskBoard(){
   for(const k of t.wait)byKey.get(k)?.blocks.push(t.uid);
   for(const k of t.related)byKey.get(k)?.also.add(t.uid);
  }
- return {rows,byKey,duplicates};
+ return {rows,byKey,duplicates,notes};
 }
 function workRow(t,board,source=false){
  const detail=taskAction(t),badges=[];
+ if(t.high&&!t.flag)badges.push('<span class="urgent">'+ic('flag')+'High priority</span>');
+ if(board.notes.get(t.uid))badges.push(button(taskOpen(t),ic('note')+'Notes','bare blue','Open task notes'));
  if(t.flag)badges.push('<span class="urgent">'+ic('flag')+(t.flag==='remember'?'Remember':'Critical')+'</span>');
  if(t.due)badges.push('<span class="'+(isLate(t)?'urgent':'')+'">'+ic('calendar')+esc(dueLabel(t))+'</span>');
  if(t.owner)badges.push('<span>'+ic('person')+'For '+esc(t.owner)+'</span>');
@@ -4173,12 +4318,14 @@ function workRow(t,board,source=false){
  function relation(k,label){
   const other=board.byKey.get(k);
   if(!other)return button(detail,esc(label)+' · Unavailable','bare urgent','Edit links');
-  return button(taskAction(other),ic(other.done?'check':'link')+clip(label+' · '+other.text),'bare relation'+(other.done?' green':label==='Waiting on'?' prerequisite':''),other.text);
+  return button(taskOpen(other),ic(other.done?'check':'link')+clip(label+' · '+other.text),'bare relation'+(other.done?' green':label==='Waiting on'?' prerequisite':''),other.text);
  }
  const links=t.wait.map(k=>relation(k,board.byKey.get(k)?.done?'Ready after':'Waiting on'))
   .concat(t.blocks.map(k=>relation(k,'Blocks')),[...t.also].map(k=>relation(k,'Related')));
- return '<div class="row taskrow workRow'+(t.blocked&&!t.done?' waiting':'')+'"><div class="grow">'+
-  checkbox(t.id,t.line,t.text,t.done)+(badges.length?'<div class="workMeta">'+badges.join('')+'</div>':'')+
+ return '<div class="row taskrow workRow'+(t.blocked&&!t.done?' waiting':'')+'" data-act="'+taskOpen(t)+'"><div class="grow">'+
+  '<div class="check" id="task-'+t.id+'-'+t.line+'">'+taskCheck(t)+
+  button(taskOpen(t),'<span>'+inline(t.text,t.id)+'</span>','bare taskName','Open task · '+t.text)+'</div>'+
+  (badges.length?'<div class="workMeta">'+badges.join('')+'</div>':'')+
   (links.length?'<div class="workLinks">'+links.join('')+'</div>':'')+'</div>'+
   '<div class="tools">'+icon(detail,'edit','Edit task details')+icon('source:'+t.id+':'+t.line,'external','Go to task in note')+'</div></div>';
 }
@@ -4199,9 +4346,7 @@ async function saveTask(data,original,board,links){
  const writes=new Map(),keys=new Map();
  function put(t){
   const doc=docs[t.id],lines=writes.get(doc)||doc.md.split('\n');
-  const m=lines[t.line]?.match(tasksRE);
-  if(!m)throw Error('This task changed. Reopen the task and try again.');
-  lines[t.line]=lines[t.line].slice(0,lines[t.line].length-m[3].length)+taskStamp(t)+t.text;
+  lines[t.line]=updatedTaskLine(lines[t.line],t);
   writes.set(doc,lines);
  }
  function uidFor(target){
@@ -4212,9 +4357,9 @@ async function saveTask(data,original,board,links){
   }
   return keys.get(target);
  }
- const fields={text,owner:(data.owner||'').trim(),flag:data.flag||'',due:data.due?data.due+(data.time?'T'+data.time:''):'',
+ const fields={text,owner:(data.owner||'').trim(),flag:data.flag||'',high:data.high==='on',due:data.due?data.due+(data.time?'T'+data.time:''):'',
   wait:links.wait.map(uidFor),related:links.related.map(uidFor)};
- const managed=fields.flag||fields.due||fields.owner||fields.wait.length||fields.related.length;
+ const managed=fields.flag||fields.high||fields.due||fields.owner||fields.wait.length||fields.related.length;
  const uid=original?.uid||(managed?taskUid():null);
  if(board.duplicates.has(uid))throw Error('Duplicate task ID. Remove the duplicate comment in the other Markdown file before editing.');
  checkCycle(uid,fields.wait,board);
@@ -4251,6 +4396,138 @@ async function saveTask(data,original,board,links){
  return create?await create():id;
 }
 let dayDraft={},dayFilter='focus',daySearch='';
+// A checkbox owns one ordinary Markdown document through its stable ID.
+// Open an empty editor without touching disk. Register the file only when
+// the user actually adds content, then use the same autosave as Notes.
+let taskPage=null;
+function taskCheck(t){
+ return '<input type="checkbox" aria-label="'+esc((t.done?'Reopen ':'Complete ')+t.text)+'" data-id="'+t.id+'" data-line="'+t.line+'" '+(t.done?'checked':'')+'>';
+}
+function taskDraft(t){
+ const taskId=t.uid||taskUid(),folder='Task notes';
+ const name=Array.from(t.text.replace(/[<>:"/\\|?*\x00-\x1f]/g,' ').replace(/\s+/g,' ').trim()).slice(0,76).join('').replace(/[ .]+$/,'');
+ const title='Task - '+(name||taskId);
+ return {draft:true,title,folder,file:title+'.md',raw:null,project:-1,pinned:false,
+  ...parsed('---\nfieldnotes_task: "'+taskId+'"\n---\n',title)};
+}
+function startTaskNote(d){
+ const source=docs[current],board=taskBoard(),t=selectedTask(board);
+ if(!t||board.duplicates.has(t.uid)||board.notes.has(d.taskId)||t.uid&&t.uid!==d.taskId){
+  notify('Task link changed. Reopen the task before editing.');return false;
+ }
+ if(!t.uid){
+  const lines=source.md.split('\n');
+  lines[t.line]=updatedTaskLine(lines[t.line],{...t,uid:d.taskId});
+  source.md=lines.join('\n');taskPage.uid=d.taskId;queue(source);
+ }
+ const base=d.title;
+ for(let n=2;paths.has(pathOf(d).toLowerCase());n++){
+  d.title=base+' '+n;d.file=d.title+'.md';
+ }
+ delete d.draft;
+ docs.push(d);rebuildPaths();
+ return true;
+}
+function selectedTask(board){
+ return taskPage.uid?board.byKey.get(taskPage.uid):board.rows.find(t=>t.id===current&&t.line===taskPage.line);
+}
+function openTask(id,line){
+ const board=taskBoard(),t=board.rows.find(t=>t.id===id&&t.line===line);
+ if(!t){notify('This task has changed. Open it again.');return}
+ if(board.duplicates.has(t.uid)||board.notes.get(t.uid)===null){
+  notify('Multiple tasks or notes share this task ID. Resolve the duplicate before opening notes.');return;
+ }
+ const origin=taskPage?.origin||view,scroll=taskPage?.scroll??scrollY;
+ taskPage={origin,scroll,line,uid:t.uid,note:board.notes.get(t.uid)||taskDraft(t),expanded:false};
+ current=id;view='detail';render();
+}
+function backToTasks(){
+ const {origin,scroll}=taskPage;
+ view=origin;render();scrollTo(0,scroll);
+}
+function taskQueue(board,t){
+ const byDue=(a,b)=>dueOrder(a,b)||a.id-b.id||a.line-b.line;
+ const groups=new Map(['Critical reminders','Overdue','Due today','Daily','Upcoming','Other open tasks','Done'].map(k=>[k,[]]));
+ const rows=board.rows.filter(r=>r===t||taskPage.origin!=='tasks'||projectFilter===-2||r.project===projectFilter);
+ for(const r of rows.sort(byDue)){
+  const label=r.done?'Done':r.flag?'Critical reminders':isLate(r)?'Overdue':r.due.startsWith(dayKey())?'Due today':r.due?'Upcoming':docs[r.id].folder==='Daily'?'Daily':'Other open tasks';
+  if(label!=='Done'||t.done||dayFilter==='done'&&taskPage.origin==='today'||taskFilter==='Done'&&taskPage.origin==='tasks')groups.get(label).push(r);
+ }
+ const order=[...groups.values()].flat(),pos=order.indexOf(t),left=$('left'),old=left.scrollTop;
+ const title=taskPage.origin==='today'?'Today':'Tasks';
+ const date=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ function row(r){
+  const when=r.due?ic('clock')+esc(dueLabel(r)):ic('file')+clip(docs[r.id].file);
+  const meta=r.done?ic('check')+'Done':when+(r.blocked?' · Blocked':'');
+  return '<div class="pickTask'+(r===t?' selected':'')+(r.done?' checked':'')+'" data-act="'+taskOpen(r)+'">'+taskCheck(r)+
+   button(taskOpen(r),'<span class="what">'+esc(r.text||'Untitled task')+'</span><small class="'+(isLate(r)?'urgent':'')+'">'+meta+(board.notes.get(r.uid)?ic('note'):'')+'</small>','bare',r.text,r===t?'aria-current="true"':'')+'</div>';
+ }
+ left.innerHTML='<div class="qHead"><div class="row"><h2>'+ic(taskPage.origin)+title+'</h2><span class="pill">'+rows.filter(r=>!r.done).length+' open</span></div><small>'+esc(date)+'</small></div>'+
+ [...groups].map(([label,items])=>items.length?'<div class="qGroup"><div class="row qCaption'+(label==='Critical reminders'||label==='Overdue'?' hot':'')+'"><span>'+(label==='Critical reminders'?ic('flag'):'')+label+'</span>'+items.length+'</div>'+items.map(row).join('')+'</div>':'').join('');
+ left.scrollTop=old;
+ const active=left.querySelector('.selected');
+ if(active&&left.clientHeight){
+  const y=active.getBoundingClientRect().top-left.getBoundingClientRect().top;
+  if(y<0||y+active.offsetHeight>left.clientHeight)left.scrollTop+=y-left.clientHeight/2;
+ }
+ const prev=order[(pos+order.length-1)%order.length],next=order[(pos+1)%order.length];
+ $('taskNav').innerHTML=button('taskBack',ic('arrow')+'Back to '+title,'link')+
+  (order.length>1?'<div class="pager">'+icon(taskOpen(prev),'next','Previous task')+'<small>'+(pos+1)+' of '+order.length+'</small>'+icon(taskOpen(next),'next','Next task')+'</div>':'');
+}
+function refreshTaskPanels(board=taskBoard(),t=selectedTask(board)){
+ if(!t||!$('taskNav'))return;
+ taskQueue(board,t);
+ const doc=docs[t.id],due=t.due?esc(dueLabel(t)):'No due date';
+ const edit=button(taskAction(t),ic('edit')+'Edit','link','Edit task details');
+ const status=t.done?['finished','check','Completed']:t.blocked?['wait','clock','Blocked']:['','tasks','Open'];
+ const pill='<span class="pill '+status[0]+'">'+ic(status[1])+status[2]+'</span>';
+ const info=[['calendar','Due',due],['person','Owner',esc(t.owner||'Unassigned')],
+  ['flag','Priority',t.flag==='critical'?'Critical':t.flag==='remember'?'Reminder':t.high?'High':'Normal'],
+  ['projects','Project',esc(projects[t.project]?.name||'None')]];
+ const fields='<div class="detailsList">'+info.map(([i,key,value])=>'<div class="row"><span class="datum">'+ic(i)+key+'</span><b class="'+(i==='flag'&&(t.high||t.flag)||i==='calendar'&&isLate(t)?'hot':'')+'">'+value+'</b></div>').join('')+'</div>';
+ function relation(k,label){
+  const other=board.byKey.get(k);
+  if(!other)return button(taskAction(t),esc(label)+' · Unavailable','bare urgent','Edit links');
+  return button(taskOpen(other),'<small class="'+(label==='Waiting on'?'waitingFor':'')+'">'+ic(other.done?'check':'link')+label+'</small><span class="row">'+esc(other.text)+ic('next')+'</span>','bare detailLink',other.text);
+ }
+ const related=t.wait.map(k=>relation(k,board.byKey.get(k)?.done?'Ready after':'Waiting on'))
+  .concat(t.blocks.map(k=>relation(k,'Blocks')),[...t.also].map(k=>relation(k,'Related to'))).join('');
+ const source=button('source:'+t.id+':'+t.line,ic('file')+esc(pathOf(doc))+ic('external'),'link sourceFile','Go to task in note');
+ const properties='<div class="row propTitle">'+header('tasks','Task details')+edit+'</div>'+fields;
+ $('right').innerHTML='<div class="block">'+properties+'</div>'+(related?block('link','Linked tasks',related):'')+block('note','Source note',source);
+ $('taskHeading').innerHTML='<div class="taskTitle'+(t.done?' checked':'')+'">'+taskCheck(t)+'<h1>'+esc(t.text||'Untitled task')+'</h1></div>'+
+  '<div class="infoline">'+pill+'<span class="datum">'+ic('calendar')+due+'</span><span class="datum byline">'+ic('person')+esc(t.owner||'Unassigned')+'</span>'+
+  button('taskInfo','Details '+ic('down'),'link','','id="smallInfo" aria-expanded="'+taskPage.expanded+'"')+'</div>'+
+  (taskPage.expanded?'<div class="smallInfo">'+properties+related+source+'</div>':'');
+}
+function taskProgress(redraw=true){
+ const el=$('taskProgress');
+ if(!el)return;
+ const list=indexNote(editorDoc()).tasks,n=list.filter(r=>r.done).length;
+ // A changed checklist can move rows. Keep the sidebar's line-based
+ // controls in sync without replacing the editor or disturbing selection.
+ const key=JSON.stringify([!!taskPage.note.draft,list]);
+ if(redraw&&key!==taskPage.checklist)refreshTaskPanels();
+ taskPage.checklist=key;
+ el.hidden=!list.length;
+ el.innerHTML=list.length?'<span><i style="width:'+100*n/list.length+'%"></i></span>'+n+' of '+list.length:'';
+}
+function taskDetailView(){
+ const board=taskBoard(),t=selectedTask(board);
+ if(!t||board.duplicates.has(t.uid)||board.notes.get(t.uid)===null){
+  backToTasks();notify('Task unavailable. Check the source file and task ID.');return;
+ }
+ current=t.id;taskPage.line=t.line;taskPage.uid=t.uid;
+ if(taskPage.note.draft&&t.uid&&taskPage.note.taskId!==t.uid)taskPage.note=board.notes.get(t.uid)||taskDraft(t);
+ const d=taskPage.note;
+ if(inlineDoc!==d){undo=[];redo=[];inlineDoc=d}
+ const {html}=markdown(docs.indexOf(d),false,-1,d);
+ $('center').innerHTML='<section class="panel document sheet"><div id="taskNav" class="row actionRow"></div><div id="taskHeading" class="titleArea"></div>'+
+  '<div class="row noteTop"><div class="miniTitle">'+ic('note')+'Task notes</div><small class="track" id="taskProgress" aria-label="Checklist progress"></small>'+
+  '<div class="sheetTools">'+status()+'<div class="separator"></div>'+attachButton()+button('commands','<b>/</b><span>Insert</span>','bare insert','Insert Markdown command')+'</div></div>'+
+  '<article id="rendered" role="textbox" aria-label="Task notes" aria-multiline="true" contenteditable="true" spellcheck="true">'+html+'</article></section>';
+ mapText();refreshTaskPanels(board,t);taskProgress(false);
+}
 function planningFields(t={}){
  return '<div class="planFields"><label>Due date<input type="date" name="due" value="'+esc(t.due?.slice(0,10)||'')+'"></label>'+
   '<label>Time<input type="time" name="time" value="'+esc(t.time||t.due?.slice(11)||'')+'"></label>'+
@@ -4281,6 +4558,7 @@ function taskDialog(id,line,quick=false){
  const formFields='<label>What needs your attention?<input type="text" name="task" required autocomplete="off" placeholder="What needs doing?" value="'+esc(initial.text||initial.task||'')+'"></label>'+
   '<div class="flex planTypes">'+types.map(([v,k])=>'<label><input type="radio" name="flag" value="'+v+'" '+(flag===v?'checked':'')+'>'+k+'</label>').join('')+'</div>'+
   destination+planningFields(initial)+
+  '<label class="check"><input type="checkbox" name="high" '+(initial.high?'checked':'')+'>High priority</label>'+
   '<div id="taskLinks"><b>Task links</b><div id="chosenLinks"></div><div class="linkPicker"><select aria-label="Relationship" id="relationType"><option value="wait">Depends on</option><option value="related">Related to</option></select>'+
   '<input type="search" placeholder="Find a task in any file…" aria-label="Find a task" id="taskLookup" autocomplete="off"></div><div id="taskMatches"></div><small id="linkNotice" hidden>Saving adds an ID to each newly linked checkbox in its Markdown file.</small></div>';
  ask(label,formFields,t?'Save changes':quick?'Capture':'Add task',async data=>{
@@ -4364,7 +4642,7 @@ function todayView(){
 }
 function renderDeadlines(open,late,today){
  $('right').innerHTML=block('today','At a glance','<dl><dt>Overdue</dt><dd class="'+(late.length?'urgent':'')+'">'+late.length+'</dd><dt>Due today</dt><dd>'+today.length+'</dd><dt>Blocked</dt><dd>'+open.filter(t=>t.blocked).length+'</dd><dt>Open across files</dt><dd>'+open.length+'</dd></dl>')+
-  block('clock','Next deadlines',open.filter(t=>t.due).sort(dueOrder).slice(0,6).map(t=>'<div class="rightentry"><small class="'+(isLate(t)?'urgent':'')+'">'+esc(dueLabel(t))+'</small>'+button(taskAction(t),clip(t.text)+ic('next'),'link')+'</div>').join('')||'<small>Set a due date on any task to see it here.</small>')+
+  block('clock','Next deadlines',open.filter(t=>t.due).sort(dueOrder).slice(0,6).map(t=>'<div class="rightentry"><small class="'+(isLate(t)?'urgent':'')+'">'+esc(dueLabel(t))+'</small>'+button(taskOpen(t),clip(t.text)+ic('next'),'link')+'</div>').join('')||'<small>Set a due date on any task to see it here.</small>')+
   block('folder','Daily log','<p class="sub">Capture here or press <b>Alt + J</b> anywhere. Entries save as checkboxes in the daily Markdown file.</p>'+
   (paths.has(dayFile())?button('note:'+paths.get(dayFile()),ic('file')+dayFile(),'link dailyFile'):'<small class="dailyFile">'+dayFile()+'</small>'));
 }
@@ -4428,9 +4706,19 @@ function render(top=true){
  closeCommands();hideBar();
  if(!docs[current])current=0;
  if(top){window.scrollTo(0,0);if(innerWidth<=1080)resetSides()}
- $('tabs').innerHTML=rail('tab',tabs,view);
- ({notes:note,today:todayView,projects:projectView,tasks:taskView,scratch:scratchView})[view]();
- sidebar();
+ const detail=view==='detail';
+ if(!detail)taskPage=null;
+ if($('layout').classList.contains('taskLayout')!==detail){
+  $('layout').classList.toggle('taskLayout',detail);sides();
+  $('left').setAttribute('aria-label',detail?'Task list':'Workspace');
+  $('left').scrollTop=0;
+ }
+ $('tabs').innerHTML=rail('tab',tabs,detail?taskPage.origin:view);
+ if(detail)taskDetailView();
+ else{
+  ({notes:note,today:todayView,projects:projectView,tasks:taskView,scratch:scratchView})[view]();
+  sidebar();
+ }
  paint();loadImages();highlight();report();
 }
 function highlight(){
@@ -4638,6 +4926,7 @@ function setCover(value){
 }
 function createPage(project=-1,folder=docs[current]?.folder==='Scratch'?'Notes':docs[current]?.folder||''){
  hideBar();window.scrollTo(0,0);
+ if(view==='detail')sidebar();
  if(innerWidth<=1080)resetSides();
  $('tabs').innerHTML=rail('tab',tabs,'notes');
  $('left').querySelectorAll('.selected').forEach(el=>{el.classList.remove('selected');el.removeAttribute('aria-current')});
@@ -4952,6 +5241,7 @@ function jump(el){
  el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 }
 document.addEventListener('click',e=>{
+ if(e.target.matches('input[type=checkbox][data-id]'))return;
  const anchor=e.target.closest('#rendered a[href]');
  if(anchor&&!getSelection().isCollapsed){e.preventDefault();return}
  if(anchor&&!anchor.dataset.act){e.preventDefault();window.open(anchor.href,'_blank','noopener,noreferrer');return}
@@ -5038,6 +5328,9 @@ document.addEventListener('click',e=>{
  case 'filter':projectFilter=n;view='tasks';taskFilter='All';render();break;
  case 'addTask':case 'quickTask':taskDialog();break;
  case 'plan':taskDialog(n,+line);break;
+ case 'taskDetail':openTask(n,+line);break;
+ case 'taskBack':backToTasks();break;
+ case 'taskInfo':taskPage.expanded=!taskPage.expanded;refreshTaskPanels();break;
  case 'dayFilter':dayFilter=arg;dayLists(taskBoard());loadImages();break;
  case 'capture':capture();break;
  }
@@ -5050,7 +5343,9 @@ document.addEventListener('change',e=>{
   d.md=lines.join('\n');queue(d);
   el.nextElementSibling?.classList.toggle('done',el.checked);
 
-  if(view==='notes'){
+  if(view==='detail'&&d===editorDoc()){
+   undo=[];redo=[];taskProgress();report();
+  }else if(view==='notes'){
    if(inlineDoc===d){undo=[];redo=[]}
    noteDetails(markdown(current).heads);highlight();report();
   }else render(false);
