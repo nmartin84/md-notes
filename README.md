@@ -22,12 +22,33 @@ Use the **moon or sun** on the welcome screen or in the header to switch between
 - Renaming changes the filename and keeps the Markdown headings as written. Moving and renaming preserve tags, banners, pins and project associations. Fieldnotes verifies the new copy before removing the old file. A duplicate starts as a separate note, even when the original is a project.
 - **Update inline links and images** is checked by default. It adjusts inline Markdown paths to known workspace notes and attachments, including links from other loaded notes to the moved file. Clear it to keep the Markdown unchanged. Check reference-style links, paths in front matter and links from outside the workspace manually.
 
+## Delete and restore files
+
+Right-click a note or use **… → Delete file → Move to Trash**. This works for project files and saved scratch captures too. To delete uploaded files, open the workspace menu and choose **Manage attachments**. Removing an image from a note still removes only its reference.
+
+Open [Trash](previews/trash.png) from the sidebar or the workspace menu. **Restore** returns a file to its original folder. If another file now has the same name, rename that file first. **Delete permanently** removes the selected copy from disk after a second confirmation.
+
+Trash is a folder named `.fieldnotes-trash` inside your workspace. Fieldnotes verifies the copy before removing the original. Trashed items stay out of search, projects and task lists. References in other notes remain in place and can be unavailable until the file is restored. Keep the Trash folder and `.fieldnotes.json` with your backups if you want to recover deleted items and their project associations.
+
 ## Working with notes
 
 - **Notes** opens in a single Read view. Click in the rendered note and type, or paste Markdown. The app renders your changes inline and saves after a short pause. Press **Ctrl + S** or **Cmd + S** to save immediately. Wait for **Saved** before closing. The note menu can pin a file, change its project or download a Markdown copy.
 - **Projects** lists Markdown files marked as projects. Open a file and choose **File type → Project** at the top of the right panel. **Open project** goes to that file. **Details** shows the status, target date, and linked notes. **New project** creates a Markdown file in the `Projects/` folder. Projects created in older versions remain available.
 - **Tasks** shows Markdown checkboxes across loaded files. Check a box to update its source file or follow its arrow to jump to the corresponding line.
+- **Today** collects critical reminders, due dates, dependencies and quick tasks. Press **Alt + J** from a workspace tab to capture something without leaving your current view.
 - **Scratch Space** saves each capture in `Scratch/` when you select **Capture** or press **Ctrl + Enter** or **Cmd + Enter**. A draft is temporary until captured. **Move to notes** offers the same inline link updates as a sidebar move.
+
+## Today and task planning
+
+In [Today](previews/today.png), select **Remember**, **Task** or **Critical task**, type a line and press **Enter**. **Due date & owner** adds an optional date, local time and the person or team expecting the work. Use **Task with details** to add dependencies before saving. Captures go into `Daily/YYYY-MM-DD.md` using your local date.
+
+- **Critical reminders** stay pinned across days until you check them off. The dot on Today indicates an open critical item or overdue task. Reminders are in-app only.
+- **Due & daily** shows overdue tasks, tasks due today and undated tasks from the Daily folder. **Upcoming**, **Blocked**, **All open** and **Done** cover tasks across the workspace. Filter by task text, person, team or file. A date without a time is due at the end of that day.
+- Use the pencil beside any task in **Today** or **Tasks**. Choose **Depends on** and search for one or more prerequisites. A task stays blocked until all prerequisites are complete. Use **Related to** to connect work without blocking it. Click a linked task to open its details. Edit the original task to remove a link.
+
+For example, capture “Deploy the orders pipeline” for the Platform team by 15:00. Make it depend on “Approve the schema change” in a separate release note and relate it to “Publish the runbook.” Checking off the approval clears the blocker.
+
+Fieldnotes stores details and stable IDs in HTML comments beside standard Markdown checkboxes. Adding a link gives the target checkbox an ID in its source file if needed. Preserve these comments when editing externally. Ordinary tasks need no metadata. The browser checks each file for external changes before writing.
 
 ## Tags and banners
 
@@ -125,7 +146,7 @@ Type `/callout` to compare all five callouts. Use `/notelink` or `/image` to cho
 
 Notes are plain UTF-8 `.md` files. The app preserves a UTF-8 byte order mark and uses the file’s first line ending when saving. A workspace file called `.fieldnotes.json` stores projects, assignments and pins by relative path. Keep this file when backing up or moving your workspace. Renaming a file outside the app can break its assignments and links.
 
-The app reads Markdown files recursively except inside `.git`. It reports unreadable files. It checks for changes on disk before writing. On a conflict, choose **Resolve** and download your version before reloading the disk copy. There is no background sync or version history.
+The app reads Markdown files recursively except inside `.git` and `.fieldnotes-trash`. It reports unreadable files. It checks for changes on disk before writing. On a conflict, choose **Resolve** and download your version before reloading the disk copy. There is no background sync or version history.
 
 The embedded markdown-it renderer supports tables, fenced code, lists, quotes, emphasis, strikethrough and links. Fieldnotes adds task checkboxes, callouts such as `> [!TIP]`, `==highlights==` and backlinks. The embedded js-yaml parser reads front matter. Local image formats include PNG, JPEG, GIF, WebP, AVIF, BMP, SVG and ICO. Raw HTML is disabled.
 
@@ -134,3 +155,5 @@ The embedded markdown-it renderer supports tables, fenced code, lists, quotes, e
 Run `python tests/workspace.py` from the project root with Playwright and Chromium installed. The checks use an isolated browser filesystem and simulate the native folder picker and permission prompts.
 
 Run `python tests/agents.py` to exercise the loopback launcher, model selection, chat, diagram preview, edits, undo, cancellation and disk conflicts with temporary notes and simulated CLI responses. The test makes no model requests.
+
+Run `python tests/today.py` to check daily capture, deadlines, linking tasks across files, blocked states, Trash, restore conflicts and permanent deletion using temporary files.

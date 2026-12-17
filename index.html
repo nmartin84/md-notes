@@ -945,6 +945,118 @@ img.unavailable{background:var(--pale);font-size:13px;color:var(--text);padding:
  .chatIntro{padding:2px}
  .chatIntro button{padding:6px 8px}
 }
+#tabs [data-urgent]{position:relative}
+#tabs [data-urgent]::after{content:'';position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:50%;background:#ee6342}
+.removeFile,.removeFile svg,.urgent,.bad.icon{color:#b2382b}
+[data-theme=dark] :is(.removeFile,.removeFile svg,.urgent,.bad.icon){color:#ffad98}
+.removeFile{margin-top:8px;border-top:1px solid var(--line)}
+.primary.danger{background:#b83830;border-color:#b83830;color:white}
+.primary.danger:hover{background:#972928}
+.binRow{border-top:1px solid var(--line);padding:10px 0}
+.binRow .grow{min-width:110px}
+.daily h1{font-size:34px}
+.daily .intro{align-items:center}
+.daily .intro .link{padding:8px;background:var(--active);border-radius:8px}
+.dayCapture{padding:16px 18px;display:grid;gap:12px;box-shadow:0 5px 20px #1954ca09}
+.dayCapture:focus-within{border-color:color-mix(in srgb,var(--blue),transparent 42%)}
+.dayCapture>input[name=task]{font:16px/1.5 "Segoe UI",sans-serif;width:100%;border:0;background:none;padding:8px 2px;outline:none}
+.dayCapture input::placeholder{color:var(--text);opacity:.84}
+.planTypes{gap:5px;min-width:0}
+.planTypes label{display:flex;align-items:center;cursor:pointer;padding:7px 10px;color:var(--text);font-weight:550;border-radius:7px;font-size:13px;position:relative}
+.planTypes input{position:absolute;opacity:0;width:1px;height:1px}
+.planTypes label:has(:focus-visible){outline:2px solid #e89d4c}
+.planTypes label:has(:checked){color:var(--blue);background:var(--active)}
+.planTypes label:has(:checked:not([value=""])){color:#ac4222;background:#ffefe4}
+[data-theme=dark] .planTypes label:has(:checked:not([value=""])){color:#ffbea7;background:#502e2a}
+.planTypes label:hover{background:var(--soft)}
+.planTypes svg,.workMeta svg,.workLinks svg,.captureFoot svg{width:15px;height:15px}
+.captureFoot{padding-top:12px;border-top:1px solid var(--line)}
+.captureFoot .link{color:var(--text)}
+.captureFoot .primary{padding:8px 15px}
+#schedule{border-top:1px solid var(--line);padding-top:12px}
+.planFields{display:grid;gap:10px;grid-template-columns:minmax(141px,1fr) minmax(105px,.8fr) minmax(130px,1.3fr)}
+.planFields input,#modal .planFields input{width:100%;padding:8px;font-size:13px;height:39px}
+.dateTools{gap:8px;padding-top:9px}
+.dateTools button{font-size:12px;padding:4px 8px;background:var(--pale);color:var(--text);border-color:var(--line)}
+#modal .dateTools{margin-top:-16px}
+#modal:has(#taskLinks){width:min(560px,95vw)}
+#modal:has(#taskLinks) form{grid-template-columns:minmax(0,1fr);gap:13px}
+#taskLinks{border-top:1px solid var(--line);padding-top:12px;font-size:13px}
+.linkPicker{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;margin-top:8px}
+.linkPicker input{padding:8px}
+#taskMatches{max-height:176px;overflow:auto;scrollbar-width:thin}
+#taskMatches button{padding:7px}
+#taskMatches small{display:block;font-size:12px;margin-top:3px}
+#chosenLinks .linked{padding:4px 0;border-bottom:1px solid var(--line);margin:0}
+.linked span{overflow-wrap:anywhere}
+.dailyFile{display:flex;margin-top:10px;white-space:normal}
+.filterDay .fileFilter{margin:0;flex:1;max-width:350px;border-color:transparent;border-radius:0;padding:4px 1px}
+.filterDay .fileFilter:focus-within{border-bottom-color:var(--blue)}
+.filterDay{margin:1px 5px -4px}
+#dailyLists{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.criticalList .taskhead{background:linear-gradient(110deg,#fff1e6,#fffbf6);border-color:#f2ded2}
+.criticalList h3,.criticalList h3 svg{color:#9a4223}
+[data-theme=dark] .criticalList .taskhead{background:linear-gradient(110deg,#442c2b,#292332);border-color:#5d3938}
+[data-theme=dark] .criticalList h3,[data-theme=dark] .criticalList h3 svg{color:#ffb399}
+.dayTabs{gap:5px;padding:11px 13px;border-bottom:1px solid var(--line)}
+.dayTabs button{padding:7px 10px;color:var(--text);gap:6px;font-weight:550}
+.dayTabs button[aria-pressed=true]{background:var(--active);color:var(--blue)}
+.dayTabs span{font-size:12px;opacity:.9}
+.workRow{align-items:flex-start}
+.workRow .check{font-weight:550;align-items:baseline;line-height:1.4}
+.workRow .check input{flex:none;margin:0;align-self:flex-start;margin-top:2px}
+.workRow .check span{min-width:0}
+.workRow .tools{gap:0;flex:none}
+.workMeta,.workLinks{display:flex;align-items:center;flex-wrap:wrap;gap:6px 15px;margin:5px 0 0 28px}
+.workMeta,.workMeta button,.workLinks button{font-size:12.5px;font-weight:450;color:var(--text)}
+.workMeta>span,.workMeta button,.workLinks button{display:flex;align-items:center;gap:5px;overflow-wrap:anywhere;max-width:100%;min-width:0}
+.workMeta .urgent{font-weight:600}
+.workLinks{gap:5px;margin-top:8px}
+.workLinks button{border-radius:6px;color:var(--blue);background:var(--active);padding:4px 7px}
+.waiting .workLinks .prerequisite{background:#fff1da;color:#93500e}
+[data-theme=dark] .waiting .workLinks .prerequisite{background:#483525;color:#ffca88}
+.workLinks button.green{color:var(--green)}
+.workLinks button:hover,.workMeta button:hover{color:var(--blue);text-decoration:underline}
+.quietDay{font-size:13px;color:var(--text);padding:22px;text-align:center}
+.rightentry .link{max-width:100%;text-align:left;margin-top:4px}
+@media(max-width:1280px){
+ nav.rail button{padding:7px 9px}
+ .bar .logo{margin-right:4px}
+}
+@media(min-width:861px) and (max-width:1015px){
+ nav.rail button{font-size:13px;padding:7px;gap:5px}
+ nav.rail svg,#quickNew span{display:none}
+}
+@media(max-width:560px){
+ nav.rail button{font-size:12px;gap:3px;padding:7px 3px}
+ nav.rail svg{display:none}
+ #modal:has(#taskLinks){padding:16px}
+ .planFields{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .planFields label:last-child{grid-column:1/-1}
+ .planTypes label{font-size:12px;padding:7px}
+ .linkPicker{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){
+ nav.rail button{font-size:11px;padding-inline:1px}
+}
+@container(max-width:520px){
+ .daily .intro .link{font-size:12px;padding:6px}
+ .dayCapture{padding:13px;gap:9px}
+ .dayCapture small,.planTypes svg{display:none}
+ .dayCapture .planTypes{gap:1px}
+ .dayCapture .planTypes label{padding:6px 7px;font-size:12px}
+ .dayCapture .planFields{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+ .dayCapture .planFields label:last-child{grid-column:1/-1}
+ .dayCapture .primary,.dayCapture .link{font-size:12px;padding:7px}
+ .dayTabs{gap:2px;padding:9px}
+ .dayTabs button{padding:6px;font-size:12px}
+ .dayTabs span{display:none}
+ .workRow{gap:1px}
+ .workRow .tools{flex-direction:column}
+ .workMeta{gap:4px 9px}
+ .workMeta,.workLinks{margin-left:0}
+ .criticalList h3{font-size:15px}
+}
 </style>
 </head>
 <body class="setup">
@@ -1032,6 +1144,10 @@ THE SOFTWARE.
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const icons={
+ person:'M16 8a4 4 0 1 1-8 0a4 4 0 0 1 8 0ZM4 21v-2a8 6 0 0 1 16 0v2',
+ trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7',
+ flag:'M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0',
+ today:'M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM7 2v4m10-4v4M3 9h18M8 15l3 3 5-6',
  chat:'M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2ZM7 9h10M7 13h6',
  diagram:'M8 3h8v5H8zM3 16h7v5H3zM14 16h7v5h-7zM12 8v4m-5.5 4v-4h11v4',
  attach:'M21 11 11 21a6 6 0 0 1-8.5-8.5L13 2a4 4 0 1 1 5.7 5.7L8.3 18.1a2 2 0 1 1-2.8-2.8L15 5.8',
@@ -1247,7 +1363,7 @@ const noteItem=(d,id,selected=false,i='note')=>button('note:'+id,ic(ownProject(d
 const empty=s=>'<div class="panel empty">'+esc(s)+'</div>';
 const fileCount=()=>docs.length+' Markdown file'+(docs.length===1?'':'s');
 const workspaceDetails=()=>'<div class="block workspaceDetails"><div class="caption">'+ic('folder')+'<b class="trunc">'+esc(workspace)+'</b>'+status()+'</div><div class="row" style="margin-top:8px"><small>'+fileCount()+'</small>'+button('workspace','Manage','link')+'</div></div>';
-const tabs=[['notes','note','Notes'],['projects','projects','Projects'],['tasks','tasks','Tasks'],['scratch','scratch','Scratch Space']];
+const tabs=[['notes','note','Notes'],['today','today','Today'],['projects','projects','Projects'],['tasks','tasks','Tasks'],['scratch','scratch','Scratch Space']];
 function themeButton(){
  return theme==='dark'?icon('theme','sun','Switch to light mode'):icon('theme','moon','Switch to dark mode');
 }
@@ -1332,7 +1448,8 @@ function fileList(){
  const tags=[...new Set(docs.flatMap(d=>d.tags))];
  $('fileList').innerHTML=(pin?block('pin','Pinned','<div class="stack">'+pin+'</div>'):'')+
  '<div class="block"><div class="row">'+header('folder','Folders')+'<div class="tools">'+tools+'</div></div><div class="stack">'+tree(null)+'</div></div>'+
- (tags.length?block('tag','Tags','<div class="flex tags">'+tags.map(tag).join('')+'</div>'):'');
+ (tags.length?block('tag','Tags','<div class="flex tags">'+tags.map(tag).join('')+'</div>'):'')+
+ (bin.length?'<div class="block">'+button('trash',ic('trash')+'Trash · '+bin.length)+'</div>':'');
 }
 $('left').oncontextmenu=e=>{
  const row=e.target.closest('.fileLine');
@@ -1441,10 +1558,11 @@ function indexNote(d,tokens){
  for(const t of tokens){
   if(t.type==='list_item_open'){
    const line=t.map[0],m=lines[line]?.match(tasksRE);
-   if(m)info.tasks.push({line,text:m[3],done:m[2]!==' '});
+   if(m)info.tasks.push(readTask(line,m));
   }
   if(t.type==='inline')for(const c of t.children){
    if(c.type==='link_open')info.links.add(c.attrGet('href'));
+   if(c.type==='image')info.links.add(c.attrGet('src'));
   }
  }
  d.index=info;return info;
@@ -1630,10 +1748,10 @@ function markdown(id,scrap=false,caret=-1){
   if(t.type==='list_item_open'&&next?.type==='paragraph_open'&&tasksRE.test(lines[line])){
    const body=tokens[i+2],m=lines[line].match(tasksRE),task=rows.get(line)||{text:m[3],done:m[2]!==' '};
    t.attrSet('class','task');t.attrSet('id','task-'+id+'-'+line);
-   body.content=body.content.replace(/^\[[ xX]\]\s*/,'');
+   body.content=body.content.replace(/^\[[ xX]\]\s*/,'').replace(taskMark,'');
    body.children=md.parseInline(body.content,env)[0].children;
    body.check='<input type="checkbox" contenteditable="false" aria-label="'+esc(task.text||'Task')+'" data-line="'+line+'" data-id="'+id+'" '+(task.done?'checked':'')+'>';
-   body.offset=starts[line]+lines[line].length-m[3].length;
+   body.offset=starts[line]+lines[line].length-m[3].length+(m[3].match(taskMark)?.[0].length||0);
   }
   if(t.type==='inline'){
    const cell=!t.map&&cells.shift();
@@ -1731,6 +1849,7 @@ async function connect(action){
  if(loading)return;
  if(root&&pending()){report();notify('Save or resolve pending changes before switching.');return}
  if(draft.trim()&&!confirm('Discard the uncaptured scratch text and reload the workspace?'))return;
+ if(dayDraft.task?.trim()&&!confirm('Discard the unfinished Today entry and reload the workspace?'))return;
  busy(true);
  try{
   const handle=action==='pick'?await showDirectoryPicker({id:'fieldnotes',mode:'readwrite'}):action==='refresh'?root:remembered;
@@ -1738,6 +1857,7 @@ async function connect(action){
   if(!root)$('start').innerHTML='<div class="panel empty" role="status">Reading '+esc(handle.name)+'…</div>';
   else notify('Reading workspace…');
   const data=await scan(handle);
+  bin=await readTrash(handle,data.skipped).catch(()=>{data.skipped.push(trashName);return []});
   const last=action==='refresh'&&docs[current]?pathOf(docs[current]):null;
   storageIssue='';
   try{await remember(handle)}catch{storageIssue='This browser could not remember the folder. Select it again next time.'}
@@ -1751,6 +1871,7 @@ async function connect(action){
   opened=action==='refresh'?new Set(folders.filter(f=>opened.has(f))):new Set();
   current=paths.get(last)??0;revealFolder(docs[current]?.folder??'');
   draft='';scratchSession={};view='notes';taskFilter='Open';statusFilter='All';projectFilter=-2;
+  dayDraft={};daySearch='';dayFilter='focus';
   document.body.classList.remove('setup');$('notice').hidden=true;render();
   if(skipped.length||storageIssue)show('Workspace opened','<p>'+esc(storageIssue)+'</p>'+(skipped.length?'<p>Could not read these entries. Check access and UTF-8 encoding, then refresh.</p><div class="stack">'+skipped.map(x=>'<small>'+esc(x)+'</small>').join('')+'</div>':''));
  }catch(err){
@@ -1861,7 +1982,7 @@ async function scan(handle){
    const path=join(folder,entry.name);
    try{
     if(entry.kind==='directory'){
-     if(entry.name==='.git')continue;
+     if(['.git',trashName].includes(entry.name.toLowerCase()))continue;
      dirs.push(path);await walk(entry,path);
     }else if(/\.md$/i.test(entry.name)){
      const {raw,time}=await readFile(entry),saved=state.notes[path],p=saved?.project;
@@ -1886,7 +2007,8 @@ function snapshot(){
 function workspaceMenu(){
  show(workspace,'<p>'+fileCount()+'. Edits save directly to this folder. Projects and pins use '+settingsName+'.</p>'+
  (storageIssue?'<div class="warn">'+esc(storageIssue)+'</div>':'')+
- button('refresh',ic('layers')+'Refresh files from disk')+button('pick',ic('open')+'Switch workspace folder')+button('guide',ic('note')+'Create Markdown guide'));
+  button('refresh',ic('layers')+'Refresh files from disk')+button('pick',ic('open')+'Switch workspace folder')+button('guide',ic('note')+'Create Markdown guide')+
+  button('uploads',ic('attach')+'Manage attachments')+button('trash',ic('trash')+'Trash · '+bin.length));
 }
 function emptyNote(){
  $('center').innerHTML='<div class="panel empty-note">'+art(0)+'<div class="eyebrow">Workspace ready</div><h1>Welcome to '+esc(workspace)+'</h1><p>Create a note to start writing, or add a Markdown guide with examples of callouts, tables and tasks.</p><div class="flex">'+button('new',ic('plus')+'New note','primary')+button('guide',ic('read')+'Create Markdown guide')+'</div></div>';
@@ -1897,6 +2019,7 @@ function emptyNote(){
 const changed=new Set();
 function pending(){return changed.size>0||loading}
 function report(){
+ if(root&&!changed.size)updateAttention();
  const errors=[...changed].filter(r=>r.error).sort((a,b)=>Number(a===metadata)-Number(b===metadata));
  const text=errors.length?'Save failed':changed.size?'Saving…':'Saved';
  for(const el of document.querySelectorAll('.saveState')){
@@ -1989,7 +2112,7 @@ async function recover(action){
  }
 }
 addEventListener('beforeunload',e=>{
- if(pending()||draft.trim()){e.preventDefault();e.returnValue=''}
+ if(pending()||draft.trim()||dayDraft.task?.trim()){e.preventDefault();e.returnValue=''}
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden)saveAll()});
 function validateName(name){
@@ -2000,7 +2123,7 @@ async function directory(folder){
  let dir=root;
  let path='';
  if(folder)for(const name of folder.split('/')){
-  if(name.toLowerCase()==='.git')throw Error('Choose a folder outside .git.');
+  if(['.git',trashName].includes(name.toLowerCase()))throw Error('This folder is reserved.');
   dir=await dir.getDirectoryHandle(name,{create:true});
   path=join(path,name);
   if(!folders.includes(path))folders.push(path);
@@ -2370,7 +2493,8 @@ function editInput(type,value,sel=selected()){
     if(prior&&/^(?:\*+|_+|~~|==|`+|\]\([^\n]*\))$/.test(raw.slice(prior.to,a)))a=b=prior.to;
     const previous=raw.slice(0,a);
     const block=line.match(/^(?:#{1,6} |(?:>\s*)+|[ \t]*(?:[-*+]|\d+[.)]) (?:\[[ xX]\] )?)$/);
-    const remove=block?.[0]||(type.includes('Word')&&previous.match(/\S+\s*$/)?.[0])||previous.match(/\n\n$|.$/su)?.[0];
+    const task=line.match(tasksRE);
+    const remove=task&&task[3].match(taskMark)?.[0]===task[3]?line:block?.[0]||(type.includes('Word')&&previous.match(/\S+\s*$/)?.[0])||previous.match(/\n\n$|.$/su)?.[0];
     a-=remove?.length||1;
    }else{
     if(b>=raw.length)return;
@@ -2395,6 +2519,8 @@ function editInput(type,value,sel=selected()){
    }
   }
   const prefix=extension(line);
+  const task=line.match(tasksRE);
+  if(!code&&task&&task[3].match(taskMark)?.[0]===task[3]&&(!raw[b]||raw[b]==='\n')){replaceRange({a:start,b},'');return}
   if(!code&&prefix&&line.trim()===prefix.trim()){replaceRange({a:start,b},'');return}
   value=code?'\n':type==='insertLineBreak'?'  \n':prefix?'\n'+prefix:'\n\n';
  }
@@ -3405,14 +3531,328 @@ function projectView(){
  $('right').innerHTML=block('layers','Overview','<dl>'+['Active','On hold','Complete'].map(name=>'<dt>'+name+'</dt><dd>'+visible.filter(p=>p.status===name).length+'</dd>').join('')+'</dl>')+
  block('calendar','Target dates',milestones.map(p=>`<div class="rightentry"><span class="sub">${esc(targetMonth(p.date))}</span>${button('project:'+p.i,clip(p.name)+ic('external'),'link')}</div>`).join('')||'<small>No upcoming targets</small>')+workspaceDetails();
 }
+// A short HTML comment keeps details with a Markdown checkbox across moves and line edits.
+const taskMark=/^<!--fn:([0-9a-f]{16})((?: [a-z]+=[^\s>]+)*)-->[ \t]*/;
+const taskUid=()=>crypto.randomUUID().replaceAll('-','').slice(0,16);
+function readTask(line,m){
+ const mark=m[3].match(taskMark),data=new URLSearchParams(mark?.[2].trim().replaceAll(' ','&'));
+ const links=key=>(data.get(key)||'').split(',').filter(v=>/^[0-9a-f]{16}$/.test(v));
+ const due=data.get('due')||'';
+ return {line,text:m[3].slice(mark?.[0].length||0),done:m[2]!==' ',uid:mark?.[1],flag:data.get('flag')||'',
+  due:/^\d{4}-\d\d-\d\d(T\d\d:\d\d)?$/.test(due)&&Number.isFinite(Date.parse(due))?due:'',
+  owner:data.get('for')||'',wait:links('after'),related:links('related')};
+}
+function taskStamp(t){
+ if(!t.uid)return '';
+ let meta='<!--fn:'+t.uid;
+ if(t.flag)meta+=' flag='+t.flag;
+ if(t.due)meta+=' due='+t.due;
+ if(t.owner)meta+=' for='+encodeURIComponent(t.owner).replaceAll('-','%2D');
+ if(t.wait.length)meta+=' after='+t.wait.join(',');
+ if(t.related.length)meta+=' related='+t.related.join(',');
+ return meta+'--> ';
+}
+function duplicateTasks(d){
+ const keys=new Map(indexNote(d).tasks.filter(t=>t.uid).map(t=>[t.uid,taskUid()]));
+ if(!keys.size)return d.raw;
+ const lines=d.md.split('\n');
+ for(const t of indexNote(d).tasks)if(t.uid){
+  const m=lines[t.line].match(tasksRE),remap=k=>keys.get(k)||k;
+  const stamp=taskStamp({...t,uid:remap(t.uid),wait:t.wait.map(remap),related:t.related.map(remap)});
+  lines[t.line]=lines[t.line].slice(0,-m[3].length)+stamp+t.text;
+ }
+ return fullText({...d,md:lines.join('\n')});
+}
+function dayKey(offset=0){
+ const d=new Date();d.setDate(d.getDate()+offset);
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+const dayFile=()=>join('Daily',dayKey()+'.md');
+const isLate=t=>!!t.due&&!t.done&&Date.parse(t.due+(t.due.length===10?'T23:59:59.999':''))<Date.now();
+function dueLabel(t){
+ const stamp=t.due.slice(0,10),d=new Date(stamp+'T12:00');
+ const date=stamp===dayKey()?'Today':stamp===dayKey(1)?'Tomorrow':d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:stamp.slice(0,4)===dayKey().slice(0,4)?undefined:'numeric'});
+ return (isLate(t)?'Overdue · ':'')+date+(t.due.length>10?' · '+t.due.slice(11):'');
+}
+const taskAction=t=>'plan:'+t.id+':'+t.line;
+function updateAttention(){
+ const tab=$('tabs').querySelector('[data-act="tab:today"]');
+ if(!tab)return;
+ const count=docs.reduce((n,d)=>n+indexNote(d).tasks.filter(t=>!t.done&&(t.flag||isLate(t))).length,0);
+ tab.toggleAttribute('data-urgent',count>0);
+ tab.title=count?'Today · '+count+' critical or overdue':'Today';
+ tab.setAttribute('aria-description',tab.title);
+}
+// Only refresh the lists when a deadline passes or the local date changes.
+let lastClock=Date.now();
+function checkDeadlines(){
+ if(!root||loading||document.hidden||modal.open||$('composer'))return;
+ const now=Date.now(),before=lastClock;lastClock=now;
+ const crossed=new Date(now).toDateString()!==new Date(before).toDateString()||now<before||
+  docs.some(d=>indexNote(d).tasks.some(t=>{
+   if(t.done||t.due.length<=10)return false;
+   const time=Date.parse(t.due);return time>=before&&time<now;
+  }));
+ if(!crossed)return;
+ updateAttention();
+ if(view==='today'){
+  const board=taskBoard();dayLists(board);daySummary(board);loadImages();
+ }else if(view==='tasks'){taskView();loadImages()}
+}
+setInterval(checkDeadlines,15000);
+document.addEventListener('visibilitychange',checkDeadlines);
+function taskBoard(){
+ const rows=tasks(),byKey=new Map(),duplicates=new Set();
+ for(const t of rows)if(t.uid){
+  if(byKey.has(t.uid))duplicates.add(t.uid);
+  byKey.set(t.uid,t);
+ }
+ for(const uid of duplicates)byKey.delete(uid);
+ for(const t of rows){
+  t.blocked=t.wait.some(k=>!byKey.get(k)?.done);
+  t.blocks=[];t.also=new Set(t.related);
+ }
+ for(const t of rows)if(t.uid&&!duplicates.has(t.uid)){
+  for(const k of t.wait)byKey.get(k)?.blocks.push(t.uid);
+  for(const k of t.related)byKey.get(k)?.also.add(t.uid);
+ }
+ return {rows,byKey,duplicates};
+}
+function workRow(t,board,source=false){
+ const detail=taskAction(t),badges=[];
+ if(t.flag)badges.push('<span class="urgent">'+ic('flag')+(t.flag==='remember'?'Remember':'Critical')+'</span>');
+ if(t.due)badges.push('<span class="'+(isLate(t)?'urgent':'')+'">'+ic('calendar')+esc(dueLabel(t))+'</span>');
+ if(t.owner)badges.push('<span>'+ic('person')+'For '+esc(t.owner)+'</span>');
+ if(source)badges.push(button('source:'+t.id+':'+t.line,ic('file')+clip(docs[t.id].file),'bare sourceLink',pathOf(docs[t.id])));
+ function relation(k,label){
+  const other=board.byKey.get(k);
+  if(!other)return button(detail,esc(label)+' · Unavailable','bare urgent','Edit links');
+  return button(taskAction(other),ic(other.done?'check':'link')+clip(label+' · '+other.text),'bare relation'+(other.done?' green':label==='Waiting on'?' prerequisite':''),other.text);
+ }
+ const links=t.wait.map(k=>relation(k,board.byKey.get(k)?.done?'Ready after':'Waiting on'))
+  .concat(t.blocks.map(k=>relation(k,'Blocks')),[...t.also].map(k=>relation(k,'Related')));
+ return '<div class="row taskrow workRow'+(t.blocked&&!t.done?' waiting':'')+'"><div class="grow">'+
+  checkbox(t.id,t.line,t.text,t.done)+(badges.length?'<div class="workMeta">'+badges.join('')+'</div>':'')+
+  (links.length?'<div class="workLinks">'+links.join('')+'</div>':'')+'</div>'+
+  '<div class="tools">'+icon(detail,'edit','Edit task details')+icon('source:'+t.id+':'+t.line,'external','Go to task in note')+'</div></div>';
+}
+function checkCycle(uid,wait,board){
+ const seen=new Set(),stack=[...wait];
+ while(stack.length){
+  const k=stack.pop();
+  if(k===uid)throw Error('These tasks would wait on each other. Choose a different dependency.');
+  if(!seen.has(k)){seen.add(k);stack.push(...(board.byKey.get(k)?.wait||[]))}
+ }
+}
+async function saveTask(data,original,board,links){
+ const text=data.task.trim();
+ if(!text||/[\r\n]/.test(text))throw Error('Enter a task on one line.');
+ if(data.time&&!data.due)throw Error('Choose a date for this time.');
+ if(data.due&&(!/^\d{4}-\d\d-\d\d$/.test(data.due)||!Number.isFinite(Date.parse(data.due))))throw Error('Enter a valid date.');
+ await checkWrites();
+ const writes=new Map(),keys=new Map();
+ function put(t){
+  const doc=docs[t.id],lines=writes.get(doc)||doc.md.split('\n');
+  const m=lines[t.line]?.match(tasksRE);
+  if(!m)throw Error('This task changed. Reopen the task and try again.');
+  lines[t.line]=lines[t.line].slice(0,lines[t.line].length-m[3].length)+taskStamp(t)+t.text;
+  writes.set(doc,lines);
+ }
+ function uidFor(target){
+  if(typeof target==='string')return target;
+  if(target.uid)return target.uid;
+  if(!keys.has(target)){
+   const uid=taskUid();keys.set(target,uid);put({...target,uid});
+  }
+  return keys.get(target);
+ }
+ const fields={text,owner:(data.owner||'').trim(),flag:data.flag||'',due:data.due?data.due+(data.time?'T'+data.time:''):'',
+  wait:links.wait.map(uidFor),related:links.related.map(uidFor)};
+ const managed=fields.flag||fields.due||fields.owner||fields.wait.length||fields.related.length;
+ const uid=original?.uid||(managed?taskUid():null);
+ if(board.duplicates.has(uid))throw Error('Duplicate task ID. Remove the duplicate comment in the other Markdown file before editing.');
+ checkCycle(uid,fields.wait,board);
+ const t={...original,...fields,uid};
+ let id=original?.id,create;
+ if(original)put(t);
+ else{
+  const daily=data.note==='daily';
+  id=daily?paths.get(dayFile()):Number(data.note);
+  const append='- [ ] '+taskStamp(t)+text;
+  if(id==null||id<0){
+   const title=daily?dayKey():'Task list';
+   const body='# '+title+'\n\n'+append;
+   if(!indexNote({md:body}).tasks.length)throw Error('Use a Markdown checkbox description.');
+   // Save an ID for each referenced task before writing the referencing file.
+   create=()=>addDoc(title,daily?'Daily':'',body,daily?-1:Math.max(projectFilter,-1),!daily);
+  }else{
+   const doc=docs[id],lines=writes.get(doc)||doc.md.split('\n');
+   lines.push('',append);writes.set(doc,lines);
+   if(!indexNote({md:lines.join('\n')}).tasks.some(t=>t.line===lines.length-1))throw Error('Close open code blocks before appending this task.');
+  }
+ }
+ const target=docs[id];
+ if(target&&writes.has(target)){
+  const lines=writes.get(target);writes.delete(target);writes.set(target,lines);
+ }
+ for(const [doc,lines] of writes){
+  const md=lines.join('\n');
+  await writeChecked(doc,fullText({...doc,md}));
+  Object.assign(doc,{md,fresh:Date.now(),date:dateOf(Date.now())});indexNote(doc);
+  if(inlineDoc===doc)inlineDoc=null;
+ }
+ return create?await create():id;
+}
+let dayDraft={},dayFilter='focus',daySearch='';
+function planningFields(t={}){
+ return '<div class="planFields"><label>Due date<input type="date" name="due" value="'+esc(t.due?.slice(0,10)||'')+'"></label>'+
+  '<label>Time<input type="time" name="time" value="'+esc(t.time||t.due?.slice(11)||'')+'"></label>'+
+  '<label>For / owner<input type="text" name="owner" value="'+esc(t.owner||'')+'" placeholder="Person or team" maxlength="120"></label></div>'+
+  '<div class="flex dateTools"><small>Set date</small><button type="button" data-when="0">Today</button><button type="button" data-when="1">Tomorrow</button><button type="button" data-when="">Clear</button></div>';
+}
+function planDates(form){
+ for(const b of form.querySelectorAll('[data-when]'))b.onclick=()=>{
+  const when=b.dataset.when;
+  form.elements.due.value=when?dayKey(+when):'';
+  if(!when)form.elements.time.value='';
+  form.elements.due.dispatchEvent(new Event('input',{bubbles:true}));
+ };
+}
+function taskDialog(id,line,quick=false){
+ const board=taskBoard(),t=board.rows.find(x=>x.id===id&&x.line===line);
+ if(id!==undefined&&!t)return;
+ const daily=quick||view==='today';
+ const targets=board.rows.filter(x=>x!==t&&!board.duplicates.has(x.uid));
+ const links={wait:[...(t?.wait||[])],related:[...(t?.related||[])]};
+ const fromDay=!t&&!quick&&daily,initial=t||(fromDay?dayDraft:{});
+ const label=quick?'Quick capture':t?'Edit task details':'Add task';
+ const options=docs.map((d,i)=>projectFilter===-2||projectOf(d)===projectFilter?'<option value="'+i+'" '+(current===i?'selected':'')+'>'+esc(pathOf(d))+'</option>':'').join('');
+ const destination=t?'<small class="filePath">'+esc(pathOf(docs[t.id]))+'</small>':daily?'<input type="hidden" name="note" value="daily"><small>'+dayFile()+'</small>':
+  '<label>Append to<select name="note">'+options+'<option value="-1">Create a new task list</option></select></label>';
+ const flag=t?.flag??(quick?'remember':initial.task?initial.flag:'');
+ const types=[['','Task'],['critical','Critical task'],['remember','Reminder']];
+ const formFields='<label>What needs your attention?<input type="text" name="task" required autocomplete="off" placeholder="What needs doing?" value="'+esc(initial.text||initial.task||'')+'"></label>'+
+  '<div class="flex planTypes">'+types.map(([v,k])=>'<label><input type="radio" name="flag" value="'+v+'" '+(flag===v?'checked':'')+'>'+k+'</label>').join('')+'</div>'+
+  destination+planningFields(initial)+
+  '<div id="taskLinks"><b>Task links</b><div id="chosenLinks"></div><div class="linkPicker"><select aria-label="Relationship" id="relationType"><option value="wait">Depends on</option><option value="related">Related to</option></select>'+
+  '<input type="search" placeholder="Find a task in any file…" aria-label="Find a task" id="taskLookup" autocomplete="off"></div><div id="taskMatches"></div><small id="linkNotice" hidden>Saving adds an ID to each newly linked checkbox in its Markdown file.</small></div>';
+ ask(label,formFields,t?'Save changes':quick?'Capture':'Add task',async data=>{
+  const target=await saveTask(data,t,board,links);
+  if(fromDay)dayDraft={};
+  if(!t&&!quick)taskFilter='Open';
+  if(!t&&view==='today'){daySearch='';dayFilter=data.due>dayKey()&&!data.flag?'future':'focus'}
+  if(!$('composer'))render(false);else fileList();
+  if(!t&&view==='tasks')$('task-'+target+'-'+indexNote(docs[target]).tasks.at(-1).line)?.scrollIntoView({block:'center'});
+  notify(t?'Task updated':'Saved to '+pathOf(docs[target]));
+ });
+ planDates(modal.querySelector('form'));
+ const search=$('taskLookup'),matches=$('taskMatches');
+ function closeMatches(){matches.replaceChildren()}
+ function display(){
+  $('linkNotice').hidden=![...links.wait,...links.related].some(v=>typeof v!=='string');
+  $('chosenLinks').innerHTML=Object.entries(links).map(([key,values])=>values.map((value,i)=>{
+   const other=typeof value==='string'?board.byKey.get(value):value;
+   return '<div class="row linked"><small>'+(key==='wait'?'Depends on':'Related to')+'</small><span class="grow">'+esc(other?.text||'Task unavailable')+'</span><button type="button" class="icon" data-remove="'+key+':'+i+'" aria-label="Remove link">'+ic('close')+'</button></div>';
+  }).join('')).join('');
+  for(const b of $('chosenLinks').querySelectorAll('button'))b.onclick=()=>{
+   const [k,i]=b.dataset.remove.split(':');links[k].splice(+i,1);display();
+  };
+ }
+ function find(){
+  const q=search.value.trim().toLowerCase();
+  const found=targets.filter(x=>!links.wait.includes(x.uid||x)&&!links.related.includes(x.uid||x)&&(x.text+' '+pathOf(docs[x.id])).toLowerCase().includes(q)).slice(0,30);
+  matches.innerHTML=found.map((x,i)=>'<button type="button" class="item" data-target="'+i+'">'+ic(x.done?'check':'tasks')+'<span class="grow">'+clip(x.text||'Untitled task')+'<small class="trunc">'+esc(pathOf(docs[x.id]))+'</small></span></button>').join('')||'<small>No other matching tasks</small>';
+  for(const b of matches.querySelectorAll('button'))b.onclick=()=>{
+   const x=found[+b.dataset.target];links[$('relationType').value].push(x.uid||x);
+   search.value='';closeMatches();display();
+  };
+ }
+ display();search.onfocus=search.oninput=find;
+ search.onkeydown=e=>{
+  if(e.key==='Enter'){e.preventDefault();matches.querySelector('button')?.click()}
+  if(e.key==='Escape'&&matches.childNodes.length){e.preventDefault();closeMatches();search.blur()}
+ };
+}
+function dayLists(board){
+ const open=board.rows.filter(t=>!t.done);
+ const order=(a,b)=>dueOrder(a,b)||docs[b.id].fresh-docs[a.id].fresh||b.line-a.line;
+ const critical=open.filter(t=>t.flag).sort(order);
+ const buckets={
+  focus:open.filter(t=>!t.flag&&((t.due&&t.due.slice(0,10)<=dayKey())||(!t.due&&docs[t.id].folder==='Daily'))),
+  future:open.filter(t=>t.due&&t.due.slice(0,10)>dayKey()),
+  blocked:open.filter(t=>t.blocked),all:open,done:board.rows.filter(t=>t.done)
+ };
+ const q=daySearch.trim().toLowerCase();
+ const match=t=>!q||(t.text+' '+t.owner+' '+pathOf(docs[t.id])).toLowerCase().includes(q);
+ const visible=buckets[dayFilter].filter(t=>!t.flag||t.done);
+ const list=(rows,hint)=>rows.filter(match).map(t=>workRow(t,board,true)).join('')||'<div class="quietDay">'+esc(q?'No matching entries.':hint)+'</div>';
+ const filters=[['focus','Due & daily'],['future','Upcoming'],['blocked','Blocked'],['all','All open'],['done','Done']];
+ $('dailyLists').innerHTML='<section class="panel taskgroup criticalList"><div class="row taskhead">'+header('flag','Critical reminders')+chip(critical.length+' open','orange')+'</div>'+
+  list(critical,'Anything marked Remember or Critical stays here until checked off.')+'</section>'+
+  '<section class="panel taskgroup dayQueue"><div class="flex dayTabs">'+filters.map(([k,label])=>button('dayFilter:'+k,label+' <span>'+buckets[k].length+'</span>','bare',label,'aria-pressed="'+(dayFilter===k)+'"')).join('')+'</div>'+
+  list(visible.sort(order),buckets[dayFilter].length?'Matching critical entries are pinned above.':dayFilter==='focus'?'No tasks due. Undated tasks from Daily also appear here.':'Nothing in this view.')+'</section>';
+}
+function dueOrder(a,b){
+ const due=t=>t.due?t.due.slice(0,10)+(t.due.slice(11)||'23:59:59'):'9999-12-32';
+ return due(a).localeCompare(due(b));
+}
+function daySummary(board){
+ const open=board.rows.filter(t=>!t.done);
+ const late=open.filter(isLate),today=open.filter(t=>t.due.startsWith(dayKey())&&!isLate(t));
+ document.querySelector('.daily .eyebrow').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ renderDeadlines(open,late,today);
+}
+function todayView(){
+ const board=taskBoard();
+ $('center').innerHTML='<section class="daily"><div class="row intro"><div><div class="eyebrow"></div><h1>Today</h1></div>'+button('quickTask',ic('plus')+'Task with details','link')+'</div>'+
+  '<form class="panel dayCapture" id="dayCapture"><div class="row"><div class="planTypes flex">'+
+  [['remember','flag','Remember'],['','tasks','Task'],['critical','flag','Critical task']].map(([v,i,label])=>'<label><input type="radio" name="flag" value="'+v+'" '+((dayDraft.flag??'remember')===v?'checked':'')+'>'+ic(i)+label+'</label>').join('')+
+  '</div><small>Alt + J</small></div><input type="text" name="task" required autocomplete="off" aria-label="Quick entry" placeholder="What do you need to remember?" value="'+esc(dayDraft.task||'')+'">'+
+  '<div class="row captureFoot"><button type="button" class="link" id="planMore">'+ic('calendar')+'Due date & owner</button><button class="primary" type="submit">'+ic('plus')+'Capture</button></div>'+
+  '<div id="schedule" hidden>'+planningFields(dayDraft)+'</div><div class="warn" role="alert"></div></form>'+
+  '<div class="row filterDay"><label class="fileFilter">'+ic('search')+'<input id="daySearch" type="search" aria-label="Filter tasks and reminders" placeholder="Filter by task, person or file…" value="'+esc(daySearch)+'"></label>'+status()+'</div>'+
+  '<div id="dailyLists"></div></section>';
+ daySummary(board);
+ setupCapture(board);
+}
+function renderDeadlines(open,late,today){
+ $('right').innerHTML=block('today','At a glance','<dl><dt>Overdue</dt><dd class="'+(late.length?'urgent':'')+'">'+late.length+'</dd><dt>Due today</dt><dd>'+today.length+'</dd><dt>Blocked</dt><dd>'+open.filter(t=>t.blocked).length+'</dd><dt>Open across files</dt><dd>'+open.length+'</dd></dl>')+
+  block('clock','Next deadlines',open.filter(t=>t.due).sort(dueOrder).slice(0,6).map(t=>'<div class="rightentry"><small class="'+(isLate(t)?'urgent':'')+'">'+esc(dueLabel(t))+'</small>'+button(taskAction(t),clip(t.text)+ic('next'),'link')+'</div>').join('')||'<small>Set a due date on any task to see it here.</small>')+
+  block('folder','Daily log','<p class="sub">Capture here or press <b>Alt + J</b> anywhere. Entries save as checkboxes in the daily Markdown file.</p>'+
+  (paths.has(dayFile())?button('note:'+paths.get(dayFile()),ic('file')+dayFile(),'link dailyFile'):'<small class="dailyFile">'+dayFile()+'</small>'));
+}
+function setupCapture(board){
+ dayLists(board);
+ const form=$('dayCapture'),f=form.elements;
+ const remember=()=>{
+  dayDraft=Object.fromEntries(new FormData(form));
+  f.task.placeholder=dayDraft.flag==='remember'?'What do you need to remember?':'What needs doing?';
+ };
+ planDates(form);remember();
+ form.oninput=remember;
+ form.onchange=e=>{remember();if(e.target.name==='flag')f.task.focus()};
+ $('schedule').hidden=!(dayDraft.owner||dayDraft.due||dayDraft.time);
+ $('planMore').onclick=()=>{$('schedule').hidden=!$('schedule').hidden;if(!$('schedule').hidden)f.due.focus()};
+ $('daySearch').oninput=e=>{daySearch=e.target.value;dayLists(board);loadImages()};
+ form.onsubmit=async e=>{
+  e.preventDefault();if(loading)return;
+  remember();busy(true);
+  try{
+   const id=await saveTask({...dayDraft,note:'daily'},null,board,{wait:[],related:[]});
+   dayFilter=dayDraft.due>dayKey()&&!dayDraft.flag?'future':'focus';
+   dayDraft={flag:dayDraft.flag};daySearch='';render(false);notify('Saved to '+pathOf(docs[id]));
+  }catch(err){form.querySelector('.warn').textContent=explain(err)}
+  finally{busy(false);$('dayCapture')?.elements.task.focus()}
+ };
+}
 function taskView(){
- const rows=tasks().filter(t=>projectFilter===-2||t.project===projectFilter);
+ const board=taskBoard(),rows=board.rows.filter(t=>projectFilter===-2||t.project===projectFilter);
  const {done,total}=stats(projectFilter);
  const filtered=rows.filter(t=>taskFilter==='All'||t.done===(taskFilter==='Done'));
  const groups=[...new Set(filtered.map(t=>t.id))].map(id=>{
   const d=docs[id],ts=filtered.filter(t=>t.id===id),proj=projects[projectOf(d)];
   return `<div class="panel taskgroup"><div class="row taskhead">${button('note:'+id,ic('note')+clip(d.file)+ic('external'),'bare')}${proj?chip(proj.name):chip(d.folder||'Workspace root','gray')}</div>
-  ${ts.map(t=>`<div class="row taskrow">${checkbox(id,t.line,t.text,t.done)}${icon('source:'+id+':'+t.line,'external','Go to task in note')}</div>`).join('')}</div>`
+  ${ts.map(t=>workRow(t,board)).join('')}</div>`
  }).join('');
  $('center').innerHTML=`<section>${intro(projectFilter===-2?'Across all Markdown files':'Project tasks','Tasks','addTask','Add task')}
  <div class="panel row filters"><div class="rail">${rail('taskFilter',[['Open','','Open · '+(total-done)],['Done','','Done · '+done],['All','','All · '+total]],taskFilter)}</div>
@@ -3427,7 +3867,7 @@ function scratchView(){
  const ids=docs.map((d,i)=>i).filter(i=>docs[i].folder==='Scratch').sort((a,b)=>Number(docs[b].pinned)-Number(docs[a].pinned)||Number(docs[b].fresh||0)-Number(docs[a].fresh||0));
  const scraps=ids.map(id=>{
   const d=docs[id];
-  return `<div class="panel scrap"><div class="row"><span class="caption">${ic('clock')}${esc(d.date)}</span><div class="flex">${icon('pin:'+id,'pin',d.pinned?'Unpin':'Pin',d.pinned)}${icon('edit:'+id,'edit','Edit capture')}</div></div>
+  return `<div class="panel scrap"><div class="row"><span class="caption">${ic('clock')}${esc(d.date)}</span><div class="flex">${icon('pin:'+id,'pin',d.pinned?'Unpin':'Pin',d.pinned)}${icon('edit:'+id,'edit','Edit capture')}${icon('delete:'+id,'trash','Delete capture')}</div></div>
   <article>${markdown(id,true).html}</article><div class="row">${d.tags.length?'<div class="flex">'+d.tags.map(tag).join('')+'</div>':'<span></span>'}${button('promote:'+id,'Move to notes'+ic('arrow'),'link')}</div></div>`;
  }).join('');
  $('center').innerHTML=`<section>${intro('Quick capture','Scratch Space')}
@@ -3442,7 +3882,7 @@ function render(top=true){
  if(!docs[current])current=0;
  if(top){window.scrollTo(0,0);if(innerWidth<=1080)resetSides()}
  $('tabs').innerHTML=rail('tab',tabs,view);
- ({notes:note,projects:projectView,tasks:taskView,scratch:scratchView})[view]();
+ ({notes:note,today:todayView,projects:projectView,tasks:taskView,scratch:scratchView})[view]();
  sidebar();
  paint();loadImages();highlight();report();
 }
@@ -3517,6 +3957,7 @@ function search(q='',tagOnly=false){
    const pathMatch=matches(pathOf(d)),hits=[];
    if(key&&!filterTag){
     // Scan once and build highlighted excerpts only for visible rows.
+    const hasTaskDetails=d.md.includes('<!--fn:');
     let pos=0,n=d.front.split('\n').length;
     pattern.lastIndex=0;
     let first;
@@ -3526,7 +3967,16 @@ function search(q='',tagOnly=false){
       n++;pos=newline+1;newline=d.md.indexOf('\n',pos);
      }
      const end=newline<0?d.md.length:newline;
-     hits.push({line:n,at:first.index,length:first[0].length,start:pos,end});
+     let start=pos;
+     if(hasTaskDetails){
+      const task=d.md.slice(pos,end).match(tasksRE);
+      const mark=task?.[3].match(taskMark);
+      if(mark){
+       start=end-task[3].length+mark[0].length;
+       if(first.index<start){pattern.lastIndex=start;continue}
+      }
+     }
+     hits.push({line:n,at:first.index,length:first[0].length,start,end});
      pattern.lastIndex=end+1;
     }
    }
@@ -3582,7 +4032,7 @@ function openMatch(id,start,length){
 function projectDialog(i){
  const p=projects[i],file=projectFile(p);
  show(p.name,projectBanner(p)+'<p>'+esc(p.desc)+'</p><div class="row">'+chip(targetMonth(p.date),'gray')+`<select id="projectState" data-id="${i}" aria-label="Project status">${['Active','On hold','Complete'].map(s=>'<option '+(p.status===s?'selected':'')+'>'+s+'</option>').join('')}</select></div>`+meter(i)+
- (file>=0?button('note:'+file,ic('file')+clip(p.path)+ic('external'),'item selected',p.path)+'<hr>':'')+
+ (file>=0?'<div class="row">'+button('note:'+file,ic('file')+clip(p.path)+ic('external'),'item selected grow',p.path)+icon('delete:'+file,'trash','Delete project file')+'</div><hr>':'')+
  '<div class="row">'+header('note','Linked notes')+button('projectNote:'+i,ic('plus')+'New note','link')+'</div><div class="stack">'+(docs.map((d,id)=>d.project===i&&ownProject(d)<0?noteItem(d,id):'').join('')||'<small>No linked notes yet</small>')+'</div><hr><div class="row">'+button('editProject:'+i,'Edit project')+button('filter:'+i,'View project tasks'+ic('arrow'),'primary')+'</div>');
 }
 
@@ -3707,6 +4157,138 @@ function createFolder(){
   notify('Created '+path);
  });
 }
+// The trash is local to this workspace. Verify both copies before unlinking a file.
+const trashName='.fieldnotes-trash';
+let bin=[];
+async function readTrash(handle,skipped){
+ let dir;
+ try{dir=await handle.getDirectoryHandle(trashName)}catch(e){if(e.name==='NotFoundError')return [];throw e}
+ const entries=[];
+ for await(const sub of dir.values()){
+  if(sub.kind!=='directory'||!/^item-[a-f0-9-]{36}$/.test(sub.name))continue;
+  try{
+   const manifest=await existing(sub,'record.json');
+   if(!manifest)continue;
+   const record=JSON.parse((await readFile(manifest)).raw);
+   if(typeof record.path!=='string'||record.path.split('/').some(n=>!n||n==='.'||n==='..'||/\\/.test(n)||['.git',trashName].includes(n.toLowerCase())))continue;
+   const note=/\.md$/i.test(record.path);
+   if(!note&&!record.path.startsWith(attachmentDir+'/'))continue;
+   const file=await existing(sub,note?'file.md':'attachment');
+   if(file)entries.push({record,handle:file,sub,dir,manifest});
+  }catch{skipped.push(join(trashName,sub.name))}
+ }
+ return entries.sort((a,b)=>b.record.time-a.record.time);
+}
+async function sameBytes(a,b){
+ if(a.size!==b.size)return false;
+ for(let pos=0;pos<a.size;pos+=1048576){
+  const read=async f=>new Uint8Array(await f.slice(pos,pos+1048576).arrayBuffer());
+  const [x,y]=await Promise.all([read(a),read(b)]);
+  if(!x.every((v,i)=>v===y[i]))return false;
+ }
+ return true;
+}
+async function copyVerified(handle,dir,name,expected){
+ const file=await handle.getFile();
+ if(expected!==undefined&&(await readFile(handle)).raw!==expected)throw Error('File changed on disk. Refresh the workspace first.');
+ if(await existing(dir,name))throw Error('This filename is in use. Rename the existing file before restoring.');
+ const copy={dir,file:name,raw:null};
+ await writeChecked(copy,file);
+ if(!await sameBytes(file,await copy.handle.getFile()))throw Error('Could not verify the copy. The original is still in place.');
+ return copy.handle;
+}
+async function unlinkVerified(dir,handle,copy){
+ const actual=await dir.getFileHandle(handle.name);
+ if(!await actual.isSameEntry(handle)||!await sameBytes(await actual.getFile(),await copy.getFile()))
+  throw Error('The file changed. Both copies were kept. Refresh to inspect them.');
+ await dir.removeEntry(handle.name);
+}
+async function checkWrites(){
+ await saveAll();
+ if(changed.size)throw Error('Resolve pending edits first.');
+}
+function updateAfterFileChange(){
+ rebuildPaths();inlineDoc=null;
+ if(!listed(projects[projectFilter]))projectFilter=-2;
+ if($('composer')){fileList();return}
+ render(false);
+}
+function deleteFile(id,assetPath){
+ const d=docs[id],path=d?pathOf(d):assetPath;
+ const count=d?linkingNotes(d).length:docs.filter(n=>[...indexNote(n).links].some(url=>localPath(url,n)===path)).length;
+ ask('Move file to Trash?','<div class="filePath"><b>'+esc(path)+'</b><p>You can restore this file from the workspace Trash. Other files stay in place.</p>'+
+  (count?'<p class="bad">'+count+' referring note'+(count===1?'':'s')+' will have a broken link until you restore the file.</p>':'')+
+  (d&&ownProject(d)>=0?'<p>This project will also disappear from Projects until restored.</p>':'')+'</div>','Move to Trash',async()=>{
+  await checkWrites();
+  const handle=d?.handle||attachments.get(path).handle;
+  if(d&&(await readFile(handle)).raw!==d.raw)throw Error('File changed on disk. Refresh the workspace first.');
+  const source=d?.dir||await directory(parentPath(path));
+  const dir=await root.getDirectoryHandle(trashName,{create:true});
+  const sub=await dir.getDirectoryHandle('item-'+crypto.randomUUID(),{create:true});
+  const record={path,time:Date.now(),pinned:d?.pinned,project:d?.project,cover:d?.cover};
+  const meta={dir:sub,file:'record.json',raw:null};
+  await writeChecked(meta,JSON.stringify(record));
+  const copy=await copyVerified(handle,sub,d?'file.md':'attachment',d?.raw);
+  await unlinkVerified(source,handle,copy);
+  bin.unshift({record,handle:copy,manifest:meta.handle,dir,sub});
+  if(d){
+   const active=docs[current];
+   for(const p of projects)if(p.path===path)p.path=join(trashName,sub.name);
+   delete metadata.entries[path];
+   docs.splice(id,1);
+   current=active===d?Math.max(0,Math.min(id,docs.length-1)):docs.indexOf(active);
+   queue(metadata);
+  }else{
+   const item=images.get(path);if(item?.url)URL.revokeObjectURL(item.url);
+   attachments.delete(path);images.delete(path);
+  }
+  updateAfterFileChange();notify('Moved to Trash · '+path);
+ });
+ modal.querySelector('[type=submit]').classList.add('danger');
+ modal.querySelector('form').insertAdjacentHTML('beforeend',button('close','Cancel','bare','','type="button"'));
+}
+function showTrash(){
+ show('Trash','<p>Files stay in this workspace until you restore or permanently delete them.</p><div class="stack">'+(bin.map(({record:r},i)=>
+  '<div class="row binRow"><div class="grow"><b class="filePath">'+esc(r.path)+'</b><br><small>'+esc(dateOf(r.time))+'</small></div>'+
+  button('restoreFile:'+i,'Restore','link')+icon('purge:'+i,'trash','Delete permanently')+'</div>').join('')||'<small>Trash is empty.</small>')+'</div>');
+}
+function trashAction(i,restore){
+ const {record:r,handle,dir,sub,manifest}=bin[i],path=r.path;
+ ask(restore?'Restore file?':'Delete permanently?','<div class="filePath"><b>'+esc(path)+'</b><p>'+
+  (restore?'Return the file to its original folder. Existing files will be kept.':'This removes the copy in Trash from disk. This cannot be undone.')+'</p></div>',restore?'Restore file':'Delete permanently',async()=>{
+  await checkWrites();
+  if(!await (await sub.getFileHandle(handle.name)).isSameEntry(handle))throw Error('Trash changed on disk. Refresh the workspace.');
+  if(restore){
+   const folder=parentPath(path),name=path.split('/').pop(),note=/\.md$/i.test(name);
+   if(paths.has(path)||attachments.has(path))throw Error('Rename the existing file before restoring.');
+   const target=await directory(folder),text=note?await readFile(handle):null;
+   const copy=await copyVerified(handle,target,name,text?.raw);
+   await unlinkVerified(sub,handle,copy);
+   if(note){
+    const d={folder,file:name,title:name.slice(0,-3),dir:target,handle:copy,raw:text.raw,...parsed(text.raw),fresh:Date.now(),date:dateOf(Date.now()),
+     pinned:r.pinned===true,project:Number.isInteger(r.project)&&projects[r.project]?r.project:-1,cover:r.cover};
+    for(const p of projects)if(p.path===join(trashName,sub.name))p.path=path;
+    docs.push(d);indexNote(d);revealFolder(folder);queue(metadata);
+   }else{
+    const asset={handle:copy};attachments.set(path,asset);if(imageFile(path))images.set(path,asset);
+   }
+  }else await sub.removeEntry(handle.name);
+  bin.splice(i,1);
+  updateAfterFileChange();
+  try{
+   if(await (await sub.getFileHandle('record.json')).isSameEntry(manifest))await sub.removeEntry('record.json');
+   await dir.removeEntry(sub.name);
+  }catch{ /* Never remove unrelated files from a trash directory. */ }
+  notify((restore?'Restored ':'Permanently deleted ')+path);
+ });
+ if(!restore)modal.querySelector('[type=submit]').classList.add('danger');
+ modal.querySelector('form').insertAdjacentHTML('beforeend',button('close','Cancel','bare','','type="button"'));
+}
+function manageUploads(){
+ const paths=[...attachments.keys()].filter(p=>p.startsWith(attachmentDir+'/')).sort();
+ show('Attachments','<p>Files saved in the Attachments folder.</p><div class="stack">'+(paths.map(path=>'<div class="row binRow"><span class="grow filePath">'+esc(path)+'</span>'+
+  button('deleteUpload',ic('trash'),'icon bad','Delete file','data-path="'+esc(path)+'"')+'</div>').join('')||'<small>No uploaded files.</small>')+'</div>');
+}
 function manageNote(id){
  const d=docs[id],own=ownProject(d);
  show('Note options','<p class="filePath">'+esc(pathOf(d))+'</p>'+
@@ -3717,7 +4299,8 @@ function manageNote(id){
   button('duplicate:'+id,ic('copy')+'Duplicate')+
   (own>=0?button('project:'+own,ic('projects')+'Project details'):button('assign:'+id,ic('projects')+'Change linked project'))+
   (id===current&&editor()?button('cover',ic('image')+'Change banner'):'')+
-  button('download:'+id,ic('download')+'Download Markdown copy'));
+  button('download:'+id,ic('download')+'Download Markdown copy')+
+  button('delete:'+id,ic('trash')+'Delete file','item removeFile'));
 }
 function linkOption(d){
  const count=linkingNotes(d).length;
@@ -3740,7 +4323,7 @@ function fileForm(id,action,destination){
   if(duplicate){
    await flush(d);
    if(d.error)throw Error('Resolve unsaved changes before duplicating this note.');
-   const copy=await addDoc(title,d.folder,d.raw,d.project);
+   const copy=await addDoc(title,d.folder,duplicateTasks(d),d.project);
    if(d.cover!=null){docs[copy].cover=d.cover;queue(metadata)}
    showManagedFile(copy);
    notify('Created '+pathOf(docs[copy]));
@@ -3772,16 +4355,6 @@ function moveToNotes(id){
  });
 }
 
-function addTask(){
- const options=docs.map((d,i)=>projectFilter===-2||projectOf(d)===projectFilter?'<option value="'+i+'" '+(current===i?'selected':'')+'>'+esc(pathOf(d))+'</option>':'').join('');
- ask('Add task',field('Task','task','','What needs doing?')+'<label>Append to<select name="note">'+options+'<option value="-1">Create a new task list</option></select></label>','Add task',async data=>{
-  const id=+data.note<0?await addDoc('Task list','','# Task list',Math.max(projectFilter,-1),true):+data.note;
-  const d=docs[id],next=d.md+'\n\n- [ ] '+data.task.trim(),line=next.split('\n').length-1;
-  if(!indexNote({md:next}).tasks.some(t=>t.line===line))throw Error('Close any open code blocks before appending a task.');
-  d.md=next;queue(d);await flush(d);taskFilter='Open';render();
-  $('task-'+id+'-'+line)?.scrollIntoView({block:'center'});
- });
-}
 function projectForm(i=-1){
  const p=projects[i];
  ask(p?'Edit project':'New project',field('Project name','name',p?.name)+
@@ -3852,7 +4425,7 @@ document.addEventListener('click',e=>{
  case 'search':search();break;
  case 'match':openMatch(n,+line,+control.dataset.act.split(':')[3]);break;
  case 'tag':search('#'+decodeURIComponent(arg),true);break;
- case 'tab':view=arg;if(view==='tasks')projectFilter=-2;render();break;
+ case 'tab':view=arg;if(view==='tasks')projectFilter=-2;render();if(view==='today')$('dayCapture').elements.task.focus({preventScroll:true});break;
  case 'note':goto(n);break;
  case 'edit':goto(n,true);break;
  case 'folder':{const f=groups()[n];if(opened.has(f))opened.delete(f);else opened.add(f);fileList();break}
@@ -3863,6 +4436,11 @@ document.addEventListener('click',e=>{
   fileList();notify(fileOrder==='name'?'Sorted by name':'Sorted by last modified');break;
  case 'mkdir':createFolder();break;
  case 'manage':manageNote(n);break;
+ case 'delete':deleteFile(n);break;
+ case 'uploads':manageUploads();break;
+ case 'deleteUpload':deleteFile(-1,control.dataset.path);break;
+ case 'trash':showTrash();break;
+ case 'restoreFile':case 'purge':trashAction(n,action==='restoreFile');break;
  case 'rename':case 'move':case 'duplicate':fileForm(n,action);break;
  case 'new':createPage();break;
  case 'newIn':createPage(-1,groups()[n]);break;
@@ -3909,7 +4487,9 @@ document.addEventListener('click',e=>{
  case 'status':statusFilter=arg;render();break;
  case 'taskFilter':taskFilter=arg;render();break;
  case 'filter':projectFilter=n;view='tasks';taskFilter='All';render();break;
- case 'addTask':addTask();break;
+ case 'addTask':case 'quickTask':taskDialog();break;
+ case 'plan':taskDialog(n,+line);break;
+ case 'dayFilter':dayFilter=arg;dayLists(taskBoard());loadImages();break;
  case 'capture':capture();break;
  }
 });
@@ -3936,6 +4516,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&!modal.open&&innerWidth<=1080)resetSides();
  if(modal.open||loading||!root)return;
+ if(e.altKey&&e.key.toLowerCase()==='j'){e.preventDefault();taskDialog(undefined,undefined,true);return}
  if(e.key==='Escape'&&$('composer')){render();return}
  if(e.ctrlKey||e.metaKey){
   if(e.key.toLowerCase()==='s'&&e.target.closest('.tagForm')){e.preventDefault();e.target.form.requestSubmit();return}

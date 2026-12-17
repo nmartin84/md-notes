@@ -3,6 +3,8 @@
 /previews/*.png
 !/previews/diagram.png
 !/previews/mermaid.png
+!/previews/today.png
+!/previews/trash.png
 *.gguf
 
 # Local workspace metadata and development files
